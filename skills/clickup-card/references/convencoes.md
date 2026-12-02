@@ -26,18 +26,23 @@ O campo Stack, as tags e a prioridade dos cards de stack são do autor: não mex
 
 ## 2. Status — quem move
 
+Fluxo do dev: **`pendente` → `em andamento` → `em revisão`** (regra do time de 02/12/2026).
+
 | Status | Quem move | Quando |
 |---|---|---|
 | aberto | — | task criada |
 | aguardando desenv. | **autor** | BLOCO entregue para desenvolvimento |
-| pendente | autor / dev | card de stack ou fase na fila |
-| parado | dev | bloqueado — sempre com comentário dizendo o bloqueio |
-| em andamento | dev | começou (plano ou código) |
-| pr git aguardando | dev | código pronto, PR ainda não aberto |
-| pr git aberta | dev | PR aberto (ou mergeado na branch base, seção 8) |
-| ambiente dev · a testar hom · em teste hom · testado · upado | **somente QA / implantação** | — |
+| pendente | autor / dev | atribuída, aguardando início |
+| em andamento | dev | começou (plano ou código). Código pronto **sem PR para a `dev`** continua aqui |
+| em revisão | dev | PR para a `dev` aberto e pronto para análise, com o link do PR em comentário (seção 7) |
+| parado | dev | impedido de continuar — sempre com comentário dizendo o motivo |
+| ambiente dev · a testar hom · em teste hom · testado · upado | **somente o revisor / QA** | o revisor analisa o PR, faz o merge e move para `ambiente dev`; dali em diante, promoção para HOM e testes |
 
-**Teto do dev: `pr git aberta`.** Nunca mover para `ambiente dev` ou além, e nunca mexer em task que já esteja de `ambiente dev` em diante.
+**Teto do dev: `em revisão`.** Nunca mover para `ambiente dev` ou além, e nunca mexer em task que já esteja de `ambiente dev` em diante.
+
+- **Só `em revisão` com PR para a `dev` aberto.** PR de fase para a branch base (seção 8), mesmo mergeado, não conta: a fase fica em `em andamento` até o PR base → `dev` ser aberto.
+- **PR com pedido de correção** → a task volta para `em andamento`; ao reenviar as correções, volta para `em revisão`.
+- **Os status `pr git aguardando` e `pr git aberta` não existem mais.** Task antiga que ainda apareça neles: perguntar ao usuário antes de mover.
 
 **O BLOCO nunca é movido pelo dev:** o status dele é do autor.
 
@@ -46,11 +51,12 @@ O campo Stack, as tags e a prioridade dos cards de stack são do autor: não mex
 | Situação das filhas | Status da task acima |
 |---|---|
 | Nenhuma começou (todas em `aberto`/`pendente`) | `pendente` |
-| Alguma começou e alguma ainda está antes de `pr git aguardando` (inclui as que nem começaram) | `em andamento` |
-| Todas em `pr git aguardando` ou além | `pr git aguardando` |
-| Todas em `pr git aberta` ou além | `pr git aberta` |
+| Alguma começou e alguma ainda está antes de `em revisão` (inclui as que nem começaram) | `em andamento` |
+| Todas em `em revisão` ou além | `em revisão` |
 
-Ex.: FASES A–E em `pr git aguardando` + FASE F em `em andamento` + FASES G–M em `aberto` → card de stack em `em andamento`.
+`parado` numa filha não para a task acima, a não ser que trave o card inteiro (aí `parado` também no card, com comentário).
+
+Ex.: FASES A–E com PR mergeado na base + FASE F em `em andamento` + FASES G–M em `aberto` → nenhuma com PR para a `dev`, card de stack em `em andamento`.
 
 ---
 
@@ -128,7 +134,7 @@ Por quê: no ClickUp, a task que "aguarda" fica marcada como **bloqueada até a 
 
 - A hierarquia (card de stack → fase → subdivisão) já mostra quem é de quem: sem link entre pai e filha.
 - **Dependência fica na fase, não no card inteiro:** a fase que precisa aguarda a fase exata que entrega aquilo, e as que não dependem de nada começam antes.
-- Quando a fase que bloqueava fica pronta (PR aberto), **trocar a dependência por link** (`remove_task_dependency` + `add_task_link`).
+- Quando a fase que bloqueava fica pronta (PR da fase aberto, para a base ou para a `dev`), **trocar a dependência por link** (`remove_task_dependency` + `add_task_link`).
 
 ---
 
@@ -224,8 +230,9 @@ Para anexar um arquivo local (`FASES.md`, `SPEC-*.md`): pedir um ticket por arqu
 |---|---|---|
 | Fases criadas | card de stack | `Fases criadas: <lista>. Pré-requisitos: <fases>. Plano em plans/<tema>/<slug>/.` |
 | Fases mudaram | card de stack | `Fases atualizadas (v<n>): <o que mudou em uma linha>.` |
-| PR aberto | fase | `PR aberto: <link>.` |
-| Bloqueio | fase | `Parado: <motivo>. Destrava quando <condição>.` |
+| PR para a `dev` aberto (vai para `em revisão`) | fase com PR direto para a `dev`; no PR base → `dev`, um comentário só, no card de stack | `PR para a dev: <link>.` (base → dev: `PR para a dev: <link>. Cobre as FASES <lista>.`) — obrigatório: o link no comentário é o que o revisor usa |
+| PR com pedido de correção (volta para `em andamento`) | onde está o comentário do PR | `Correções do PR em andamento: <o que, em uma linha>.` |
+| Bloqueio (`parado`) | fase | `Parado: <motivo>. Destrava quando <condição>.` |
 | Handoff de sessão | fase | `Feito: … · Falta: … · Próximo passo: …` (3 linhas no máximo) |
 | Dúvida de regra (decisão pendente) | BLOCO | `Dúvida para a FASE <X>: <pergunta>. Enquanto isso: <o que a fase assume ou espera>.` — só com o OK do usuário; é a única escrita no BLOCO |
 
@@ -285,7 +292,7 @@ feature/<base>                               PR → dev quando o usuário decidi
   ```
 
   Saída vazia → criar a branch da fase. Com commits → atualizar a base antes: `git switch feature/<base>`, `git pull --ff-only`, `git merge origin/dev` (merge, nunca rebase: QA e front usam a base), resolver conflitos, rodar build e testes, mostrar no chat o que entrou e só com o ok fazer o `git push`. Depois criar a branch da fase a partir da base atualizada.
-- **Status da fase:** código pronto sem PR → `pr git aguardando`; PR aberto → `pr git aberta`; mergeado na base → continua `pr git aberta` (o QA testa na base e move dali em diante).
+- **Status da fase:** código pronto, PR da fase aberto ou já mergeado na base → continua `em andamento`, com o PR no bloco de acompanhamento. Quando o PR base → `dev` for aberto (só com pedido do usuário), as fases que ele cobre e o card de stack vão para `em revisão`, com um comentário no card de stack (seção 7). Sem branch base, a fase vai para `em revisão` assim que o PR dela para a `dev` abrir.
 
 ---
 

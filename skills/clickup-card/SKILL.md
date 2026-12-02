@@ -72,15 +72,16 @@ Gatilho: "começa a fase X", link de fase ou subdivisão, ou continuação natur
 2. **Branch** (convenções, seção 8): conferir se a `dev` andou desde a branch base e, se andou, atualizar a base primeiro (merge da `dev`, build e testes, `git push` só com o ok). Depois criar a branch da fase a partir da base. Sem branch base, a partir da `dev`.
 3. Dimensionar a partir da descrição da fase e invocar `quick-plan` (padrão) ou `multi_file_workflow`, passando a descrição da fase e das subdivisões como material da Fase 0 dela. O plano vai em `plans/<tema>/<slug>/fase-<x>/`.
 4. Com o plano aprovado: se o planejamento mudou o que a fase entrega, atualizar a descrição da fase e das subdivisões (convenções, seção 5) e, se foi `multi_file_workflow`, anexar a `SPEC.md` na fase. Mostrar o texto no chat antes de enviar.
-5. Durante a execução, atualizar só nos marcos (convenções, seção 7):
-   - bloqueio → `parado` + comentário;
-   - subdivisão com código pronto → `pr git aguardando` na subdivisão;
-   - código da fase pronto sem PR → `pr git aguardando`;
-   - PR aberto → `pr git aberta` + link no bloco de acompanhamento + comentário; se outras fases aguardam esta, trocar a dependência por link;
+5. Durante a execução, atualizar só nos marcos (convenções, seções 2 e 7). Fluxo do dev: `pendente` → `em andamento` → `em revisão`.
+   - impedido de continuar → `parado` + comentário com o motivo;
+   - código pronto (subdivisão ou fase) sem PR para a `dev` → continua `em andamento`;
+   - PR da fase para a branch base aberto ou mergeado → continua `em andamento`, PR no bloco de acompanhamento; se outras fases aguardam esta, trocar a dependência por link;
+   - PR para a `dev` aberto (da fase, ou base → `dev` com pedido do usuário) → `em revisão` + comentário com o link do PR (convenções, seção 7);
+   - PR com pedido de correção → volta para `em andamento`;
    - fim de sessão → comentário de handoff (3 linhas).
-6. Após mudar o status de uma subdivisão ou fase, recalcular o das tasks acima pela tabela das convenções (seção 2): subdivisões → fase → card de stack, com teto em `pr git aberta`. O BLOCO nunca.
+6. Após mudar o status de uma subdivisão ou fase, recalcular o das tasks acima pela tabela das convenções (seção 2): subdivisões → fase → card de stack, com teto em `em revisão`. O BLOCO nunca.
 7. **Fim de uma fase de back com `[FRONTEND]` no mesmo BLOCO:** se o que a fase entregou funciona sozinho (o front integra sem esperar fase em andamento), montar o comentário "Pronto para integrar" (convenções, seção 7.1) no card `[BACKEND]`, com menção ao dono do `[FRONTEND]`. Mostrar no chat e **perguntar ao usuário se há sugestões (libs, convenções) para incluir**. Só com o OK, comentar. Fase que depende da próxima → sem comentário agora; ele sai com a fase que fecha o recorte.
-8. Depois do merge, **não mexer mais no status**: o QA move de `ambiente dev` em diante.
+8. Em `em revisão`, **não mexer mais no status**, salvo pedido de correção no PR (volta para `em andamento`): o revisor analisa, faz o merge e move para `ambiente dev`; dali em diante é promoção para HOM e testes.
 
 ## Regras de PARE
 

@@ -14,6 +14,7 @@ Contém o plugin **`myo-plan-skills`** (publicado no marketplace **`myo`**).
 | `simple-implementation` | Implementa tasks pequenas com diagnóstico, TDD estrito e gates humanos. |
 | `commit-conversional-skill` | Impõe Conventional Commits (inglês, só título). |
 | `clickup-card` | Leva o card de stack do ClickUp do link aos PRs: lê o BLOCO do autor, cria as fases no card de stack (pré-requisito vira fase, fase longa se subdivide), branch base opcional, contrato e handoff do front por comentário, status e comentários nas convenções do board. |
+| `study-note` | Nota de estudo em Markdown sobre um conceito, para quem nunca viu o assunto: diagramas SVG anexos, quiz em arquivo separado e revisão de leitor leigo. Lê no Obsidian e no app de estudos. Com `--html [pasta]`, gera a versão em página única. |
 | `lesson` | Aula visual em um único HTML sobre um conceito, do problema real até o nome técnico. |
 | `video-lesson` | Vídeo narrado e animado sobre um conceito, com página de capítulos. Precisa de Python 3.10–3.12, Node 18+ e ffmpeg. |
 | `quiz` | Quiz socrático (uma pergunta com nota por vez) sobre um PR, código, doc ou conceito. |
@@ -28,6 +29,8 @@ Contém o plugin **`myo-plan-skills`** (publicado no marketplace **`myo`**).
 - `arch-maps`: `render.sh` acha o Chrome e o Python por sistema e passa caminhos nativos ao Chrome.
 - `video-lesson`: novo `scripts/env.sh` (Python por sistema, preferindo 3.10–3.12), `node_modules` ligado por junction, arquivos em UTF-8 e transcrição em CPU por padrão (`VIDEO_LESSON_DEVICE` troca).
 - `lesson`: comando para abrir o HTML no Windows.
+
+A `study-note` é própria deste repositório. Ela toma da `lesson` a ideia da escada (cenário, o que quebra, por quê, o nome, a correção) e do mapa no topo, e usa o `STYLE.md` dela para a aparência da versão em HTML.
 
 ## Instalação
 
@@ -66,5 +69,6 @@ myo-plan-skills/
     ├── multi_file_workflow/SKILL.md
     ├── quick-plan/SKILL.md
     ├── simple-implementation/SKILL.md
+    ├── study-note/                   # SKILL.md + MODELO, DIAGRAMAS, QUIZ, REVISOR, HTML, contar.py
     └── lesson/ · video-lesson/ · quiz/ · spaced-repetition/ · arch-maps/   # de ganeko-skills (MIT)
 ```

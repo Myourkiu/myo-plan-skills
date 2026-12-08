@@ -1,188 +1,209 @@
 ---
 name: multi_file_workflow
-description: Use quando o usuário quer criar um fluxo de planejamento multi-arquivo (SPEC.md → PLAN.md → TASKS.md) para uma feature/entrega. Impõe formato estrito por arquivo (Problema, dado/quando/então, ≤100/150 linhas, ≤12 tasks com casos de teste explícitos), pausa entre fases para validação humana, e aplica ordem TDD nas tasks por padrão. Acionar quando o usuário disser "fluxo de planejamento", "crie SPEC/PLAN/TASKS para X", "/multi_file_workflow", ou similar.
+description: Use quando o usuário quer criar um fluxo de planejamento multi-arquivo (SPEC.md → PLAN.md → TASKS.md) para uma feature/entrega. Impõe formato estrito por arquivo (SPEC ≤130 linhas, PLAN ≤190, TASKS ≤260 e ≤12 tasks com casos de teste explícitos), texto autoexplicativo (termo técnico explicado entre parênteses), um único gate de aprovação dos três arquivos, risco em três níveis por task (só `alto` pausa antes do código), ordem TDD e verificação automática antes de entregar. Acionar quando o usuário disser "fluxo de planejamento", "crie SPEC/PLAN/TASKS para X", "/multi_file_workflow", ou similar.
 ---
 
 # Multi-File Workflow Skill
 
-Orquestra a criação de **SPEC.md → PLAN.md → TASKS.md** com gates de validação humana entre cada fase, formato estrito e regras de PARE explícitas.
+Cria **SPEC.md → PLAN.md → TASKS.md** em sequência, pede **uma** aprovação do conjunto e
+executa até o fim, parando só onde o risco é alto ou algo quebra.
 
 ## Argumentos
 
-- `tdd: true|false` — booleano. **Default: `true`**.
-  - `tdd: true` (ou ausente): adiciona o bloco "Ordem de execução por task" no topo do TASKS.md e mantém os casos de teste como spec executável da task (sempre presentes).
-  - `tdd: false`: **modo ainda não suportado** — os prompts específicos de fluxo não-TDD ainda não foram especificados. Se o usuário passar `tdd: false`, **pare e avise** que o modo não está disponível, e pergunte se quer prosseguir como `tdd: true` ou abortar. Não tente improvisar um fluxo não-TDD.
+- `tdd: true|false` — **Default: `true`**. Com `true`, o TASKS.md leva o bloco "Ordem de
+  execução" e os testes são escritos antes do código.
+- `tdd: false`: **modo não suportado**. Pare, avise, e pergunte se segue como `tdd: true`
+  ou aborta. Não improvise.
 
 ## Idioma
 
-Os arquivos respeitam o idioma do projeto (PT-BR em projetos como o Walletly). Se não for óbvio pelo CLAUDE.md/README, **pergunte** antes da Fase 0.
+Respeita o idioma do projeto. Se não for óbvio pelo CLAUDE.md/README, pergunte na Fase 0.
+
+## Clareza do texto (vale para os três arquivos e para tudo que for dito no chat)
+
+Cada arquivo precisa ser entendido **sozinho**, por alguém que conhece o projeto mas não
+acompanhou a conversa. Regras:
+
+- **Termo técnico é bem-vindo, mas explicado.** Na primeira vez que aparece em cada
+  arquivo, vem com explicação curta entre parênteses (até ~12 palavras). Ex.:
+  "idempotência (repetir a mesma chamada não muda o resultado)". Siglas idem.
+- **Nome de código nunca aparece solto.** Classe, função, arquivo, tabela, endpoint ou
+  flag: na primeira vez, diga o que é e o que faz. Ex.: "`ImportJobHandler` (classe que
+  processa o CSV enviado pelo usuário)".
+- **Trecho de código citado** vem com uma frase dizendo o que ele faz e por que importa.
+- **Problema, solução e porquê sempre juntos.** Nada de "conforme discutido" ou "ver
+  conversa". Referenciar outro arquivo do trio é permitido (ex.: "atende o critério C3 da
+  SPEC"), desde que a frase faça sentido sem abri-lo.
+- **Frases curtas e palavras comuns.** Explique uma vez por arquivo, não repita.
+- **Teste do leitor avulso** (auto-revisão antes de apresentar): lendo só este arquivo,
+  dá para entender o problema, a solução e o porquê, sem perguntar o que é um termo?
+
+As explicações contam no limite de linhas. Se estourar, corte conteúdo secundário, nunca
+a explicação.
 
 ---
 
-## Fluxo (4 fases com gates)
+## Fluxo
 
-### Fase 0 — Coleta de contexto inicial (antes da SPEC)
+Fase 0 (contexto) → Fase 1 (SPEC) → Fase 2 (PLAN) → Fase 3 (TASKS) → **Gate único**
+→ Execução por fatia (pausa só em task `alto`) → Verificação → Relatório final
 
-Antes de escrever qualquer arquivo, pergunte ao usuário:
+As Fases 1-3 são escritas em sequência, **sem pausa entre elas**. Só pare antes do gate
+se houver pergunta que muda comportamento ou um STOP da tabela no fim.
 
-1. **Onde mora o material-fonte** (README, plano antigo, conversa) e **onde os 3 arquivos vão ser criados** (caminho do diretório).
-2. **Qual é o problema** a resolver, em 2-3 frases.
-3. **O que está fora de escopo** explicitamente.
-4. **Restrições já conhecidas** (regras de produto, decisões herdadas).
-5. **Perguntas em aberto** que o usuário sabe que existem.
+### Fase 0 — Contexto
 
-Leia o material-fonte se fornecido. Se faltar contexto crítico do problema, **PARE** e pergunte antes de escrever a SPEC.
+Leia o material-fonte (README do brainstorm, card, plano antigo, conversa) e o código.
+**Não repergunte o que o material já responde.** O que faltar, pergunte numa única
+mensagem (use `AskUserQuestion` quando houver opções discretas com trade-offs):
+
+1. Onde os 3 arquivos vão ser criados.
+2. O problema, o que está fora de escopo e as restrições já conhecidas.
+3. Contexto técnico a fixar: stack/libs decididas, convenções obrigatórias, decisões herdadas.
+
+Se nada falta, siga direto. Se falta contexto crítico do problema, **PARE** e pergunte.
 
 ---
 
-### Fase 1 — SPEC.md
-
-#### Formato (máximo 100 linhas)
+### Fase 1 — SPEC.md (máximo 130 linhas)
 
 Seções obrigatórias:
 
-- **Problema** — 2-3 frases.
-- **Critérios de aceite** em formato `dado/quando/então`. Cada critério precisa ser passível de virar teste — comportamento observável, com entrada e saída específicas.
-- **Em escopo**
-- **Fora de escopo**
+- **Problema** — 2-4 frases: o que falta, quem sente e por que importa.
+- **Critérios de aceite** numerados (C1, C2, ...) em `dado/quando/então`. Cada um é
+  comportamento observável, com entrada e saída específicas, passível de virar teste.
+- **Em escopo** / **Fora de escopo**
 - **Restrições não-negociáveis**
 - **Perguntas em aberto**
 
-#### Proibido na SPEC
+Proibido na SPEC: stack, biblioteca, framework, algoritmo; schema de banco, endpoint,
+payload; pseudo-código; estimativa, fase, task. Se for tentado a escrever "vamos usar X",
+corte: isso é do PLAN.
 
-- Stack, biblioteca, framework, algoritmo
-- Schema de banco, endpoint, formato de payload
-- Pseudo-código
-- Estimativa, fase, task
+Critérios vagos ("deve ser rápido", "seguro", "escalável") são proibidos: reescreva em
+comportamento testável ou mova para "Restrições não-negociáveis".
 
-#### Critérios vagos proibidos
-
-"Deve ser rápido", "deve ser seguro", "deve ser escalável" — proibido. Reescreva em comportamento testável OU mova para "Restrições não-negociáveis" como qualidade não-funcional.
-
-Se for tentado a escrever "vamos usar X" em algum critério, **corte**: isso pertence ao PLAN.
-
-#### Gate 1 — validação da SPEC
-
-1. Apresente a SPEC criada.
-2. **Se houver perguntas em aberto** que afetem critérios, **faça-as explicitamente** ao usuário (use `AskUserQuestion` quando houver opções discretas com trade-offs).
-3. Para cada resposta, integre o resultado: vira **critério novo/expandido** ou **restrição não-negociável**, e a pergunta sai da seção "Perguntas em aberto".
-4. Itere até a seção "Perguntas em aberto" estar vazia (ou só conter itens que o usuário decidiu adiar).
-5. **Confirme explicitamente a validação da SPEC** antes de avançar. Não inicie a Fase 2 sem o "ok" do usuário.
+**Perguntas em aberto que mudam um critério:** pergunte todas juntas, uma vez, antes de
+seguir para o PLAN. Cada resposta vira critério ou restrição e sai da lista. Perguntas
+que não mudam comportamento ficam na lista com a suposição adotada, para o gate.
 
 ---
 
-### Fase 2 — PLAN.md
-
-#### Antes de escrever, pergunte
-
-"Tem contexto técnico adicional ou instruções que queira fixar no PLAN?" — exemplos:
-- Stack/libs já decididas (banco, framework de testes, validação)
-- Convenções obrigatórias (sem certas libs, padrão de testes específico)
-- Decisões herdadas de outras partes do projeto
-
-Aguarde a resposta antes de redigir.
-
-#### Formato (máximo 150 linhas)
+### Fase 2 — PLAN.md (máximo 190 linhas)
 
 Seções obrigatórias:
 
 - **Abordagem técnica em alto nível**
-- **Decisões arquiteturais com justificativa (1-2 frases cada)** — cobrir, quando aplicáveis: esquema de autenticação, estratégia de hashing, formato dos endpoints, padronização de erros. **Cada decisão técnica linka qual critério de aceite da SPEC ela atende.**
-- **Trade-offs considerados**
+- **Decisões arquiteturais**, cada uma com justificativa (1-3 frases) e **o critério da
+  SPEC que ela atende**. Cobrir, quando aplicáveis: autenticação, hashing, formato dos
+  endpoints, padronização de erros.
+- **Trade-offs considerados** — a alternativa descartada e por quê.
 - **Riscos técnicos identificados**
-- **Dependências externas** (sinalize licenças se houver convenção do projeto sobre lib comercial paga)
-- **Estratégia de teste**: para cada critério/bloco da SPEC, indicar qual nível (unit/integration/e2e) e por quê. Marcar critérios que precisam de mais de um nível.
-- **Pontos onde teste é caro/inviável** (se houver) e como serão verificados em vez disso
+- **Dependências externas** (sinalize licença se o projeto tiver regra sobre lib paga)
+- **Estratégia de teste** — por critério/bloco da SPEC, qual nível (unit / integration /
+  e2e) e por quê.
+- **Pontos onde teste é caro/inviável** e como serão verificados.
+- **Verificação automática** — comandos de teste, lint (checagem automática de estilo e
+  erros comuns) e build/checagem de tipos do projeto.
 - **Áreas que ainda precisam de exploração antes de virar task**
 
-#### Proibido no PLAN
+Proibido no PLAN: lista de tasks; pseudo-código ou implementação; copiar a SPEC (referencie).
 
-- Lista de tasks
-- Pseudo-código ou implementação
-- Repetir conteúdo da SPEC — referenciar
-
-#### PARE durante a Fase 2
-
-- Se uma decisão técnica **invalidar algo da SPEC**, **PARE** e sinalize ao usuário antes de seguir.
-- Se a SPEC tiver **ambiguidade que afete decisão técnica ou estratégia de teste**, **PARE** e pergunte antes de planejar.
-
-#### Gate 2 — validação do PLAN
-
-1. Apresente o PLAN criado.
-2. Se o usuário pedir ajustes, aplique-os e re-apresente.
-3. **Confirme explicitamente a validação do PLAN** antes de avançar para TASKS.
+PARE na Fase 2 se uma decisão técnica **invalidar algo da SPEC**, ou se a SPEC tiver
+ambiguidade que afete decisão técnica ou estratégia de teste.
 
 ---
 
-### Fase 3 — TASKS.md
+### Fase 3 — TASKS.md (máximo 260 linhas, máximo 12 tasks)
 
-#### Cabeçalho do arquivo (quando `tdd: true` — default)
-
-Listar uma única vez no topo:
+#### Cabeçalho (quando `tdd: true`)
 
 ```
-## Ordem de execução por task (regra do projeto)
+## Ordem de execução (regra do projeto)
 
-Cada task tem `gate: humano | auto` (definido na task, validado no Gate 3). As tasks são agrupadas em fatias verticais; o gate e o checkpoint acontecem por fatia.
+Cada task tem `risco: baixo | medio | alto`, aprovado junto com este arquivo.
+As tasks são agrupadas em fatias verticais (cada fatia entrega um comportamento ponta a ponta).
 
 1. Escrever os testes a partir dos casos listados na task.
-2. `gate: humano` → validação humana dos testes antes de qualquer implementação (pausa real). `gate: auto` → segue direto; os casos já foram aprovados no Gate 3.
+2. `alto` → mostrar os testes e esperar o "ok" antes de implementar (tasks `alto` da mesma
+   fatia numa pausa só). `medio` e `baixo` → seguir direto.
 3. Implementar até os testes passarem.
-4. Se um teste validado falhar durante a implementação: não editar o teste — corrigir o código, ou pausar e sinalizar suspeita de teste errado.
-5. Edição de teste após validação humana exige justificativa explícita e re-validação — é mudança de SPEC, não de código.
-6. Rebaixar uma task de `humano` para `auto` durante a execução (pra parar menos) é proibido — é mudança de SPEC e exige re-validação, igual ao item 5.
-7. Stops por exceção valem SEMPRE, inclusive em `auto`: pare se uma premissa do PLAN/SPEC quebrar ou surgir ambiguidade que mude comportamento.
-8. Ao fim de cada fatia, apresente um checkpoint consolidado das tasks `auto` (testes escritos + diff por task) para revisão em bloco. O checkpoint NÃO substitui o gate `humano`, que é antes do código.
+4. Nunca apagar, pular ou afrouxar um teste para fazê-lo passar. Teste que parece errado:
+   em `alto`, parar e sinalizar; em `medio`/`baixo`, corrigir e registrar o motivo no relatório.
+5. Rebaixar o risco de uma task durante a execução é proibido — é mudança de plano.
+6. Parar sempre se uma premissa do PLAN/SPEC quebrar, surgir ambiguidade que mude
+   comportamento, ou a task precisar tocar algo de risco `alto` não previsto.
+7. Ao fim de cada fatia, escrever o relatório da fatia e seguir sem esperar resposta.
 ```
 
-#### Critérios de risco (classificação do `gate`)
+#### Níveis de risco
 
-`gate: humano` se a task toca **pelo menos um**:
-- contrato público / API consumida por terceiros (mudança observável de fora);
-- migração ou escrita destrutiva de dados;
-- autenticação, autorização, segredos, permissão;
-- dinheiro / cobrança / saldo / repasse;
-- operação irreversível ou difícil de reverter;
-- alta incerteza: não dá pra listar arquivos concretos, área nova, ou o "como" ainda é dúvida.
+| Nível | Quando | O que acontece na execução |
+|---|---|---|
+| `alto` | Toca contrato público / API usada por terceiros; migração ou escrita destrutiva de dados; autenticação, autorização, segredos, permissão; dinheiro / cobrança / saldo / repasse; infraestrutura; operação irreversível | **Pausa antes do código:** mostra os testes e espera o "ok" |
+| `medio` | Muda comportamento visível, cria regra de negócio, mexe em área nova ou em vários módulos, ou o "como" ainda tem dúvida | Segue sem parar; testes e diff vão destacados no relatório da fatia |
+| `baixo` | Localizada, mecânica, bem entendida e **com teste cobrindo o fluxo** | Segue sem parar; aparece resumida no relatório |
 
-`gate: auto` só se localizada, mecânica, comportamento bem entendido e com cobertura existente (refactor interno, função pura, ajuste de texto, rename já mapeado).
-
-Regra de segurança: na dúvida, `humano`. "Parece simples" / "é só um rename" NÃO é critério — o que conta é blast radius e reversibilidade, nunca o tamanho da entrega.
+- O que conta é o tamanho do estrago possível e se dá para desfazer, não o tamanho da entrega.
+- **Na dúvida, `medio`.** `alto` é só para o que toca a lista; incerteza sozinha é `medio`.
+- `baixo` sem teste cobrindo o fluxo vira `medio`.
 
 #### Cada task contém
 
-- **ID** (`T01`, `T02`, ...)
-- **Nome curto**
-- **`gate: humano | auto`** — com motivo de ≤1 linha (ver "Critérios de risco"). Na dúvida: `humano`.
-- **Arquivos tocados** — separados em **código** e **teste**
+- **ID** (`T01`, ...) e **nome curto**
+- **`risco`** com motivo de ≤1 linha
+- **Contexto** — 1-2 frases: o que esta task resolve e qual critério da SPEC ela atende.
+  É o que permite ler a task sozinha.
+- **Arquivos tocados** — código e teste separados, cada um com o que é em poucas palavras
 - **Entrada esperada** — estado prévio + dependência de outras tasks
-- **Saída esperada** — o que existe depois que essa task termina
-- **Casos de teste explícitos** — pelo menos `caminho feliz + um caso de erro + um edge case relevante`, em formato `(entrada → saída esperada)`. Estes são a spec executável da task. **Sem código de teste — apenas os casos.**
-- **Nível de teste** (unit/integration/e2e) conforme estratégia do PLAN
-- **Implementável (teste + código) em <2h**
+- **Saída esperada** — o que existe quando a task termina
+- **Casos de teste** — pelo menos caminho feliz + um caso de erro + um edge case (caso
+  de borda), no formato `(entrada → saída esperada)`. Sem código de teste.
+- **Nível de teste** conforme o PLAN
+- Implementável (teste + código) em <2h e com até ~500 linhas de lógica
 
 #### Estrutura do arquivo
 
-- Lista numerada na ordem de execução, **agrupada em fatias verticais** (cada fatia entrega um comportamento ponta-a-ponta; gate `humano` e checkpoint das `auto` acontecem por fatia)
-- **Grafo/lista de dependências entre tasks**
-- Seção **"Suposições adicionais que precisei fazer pra criar as tasks"**
-- Seção **"Pontas soltas"**
+- Tasks na ordem de execução, **agrupadas em fatias verticais**
+- **Dependências entre tasks**
+- **Suposições adicionais que precisei fazer**
+- **Pontas soltas**
 
-#### Proibido nas tasks
+Proibido nas tasks: código (inclusive de teste); a justificativa longa do "por quê" (fica
+no PLAN — a task leva só a frase de Contexto).
 
-- Código (incluindo código de teste — só os casos em formato entrada/saída)
-- Justificativa do "por quê" — está no PLAN
+PARE na Fase 3 se passar de **12 tasks** (recomende dividir em duas entregas) ou se um gap
+entre SPEC e PLAN impedir casos de teste claros.
 
-#### PARE durante a Fase 3
+---
 
-- Se passar de **12 tasks**, **PARE** e sinalize ao usuário que a feature deveria ser quebrada em duas entregas, em vez de continuar gerando.
-- Se houver **gap entre SPEC e PLAN** que impeça criar uma task com casos de teste claros, **PARE** e pergunte.
+### Gate único — aprovação do conjunto
 
-#### Gate 3 — validação do TASKS
+1. Apresente um resumo curto: problema, abordagem, principais decisões e a tabela de
+   tasks (ID · nome · risco · fatia). Aponte os caminhos dos três arquivos.
+2. Destaque o que mais merece atenção: tasks `alto`, suposições adotadas, tasks no
+   limite de 2h, perguntas em aberto que ficaram.
+3. Ajustes pedidos são aplicados nos arquivos afetados e o resumo é reapresentado.
+4. Aprovado o conjunto, a classificação de risco está aprovada: `baixo` e `medio` rodam
+   sem nova pausa. **Não comece a execução sem o "ok".**
 
-1. Apresente o TASKS criado, com destaque para: tasks no limite superior do orçamento de 2h, dependências críticas, e a **classificação `gate:` de cada task + as fatias**.
-2. A validação do `gate:` aqui **É** a aprovação da estratégia de paradas: aprovada a classificação, as tasks `auto` rodam sem novo gate (só com os stops por exceção). É isto que legitima o `auto` — o agente não se auto-autoriza depois. Aplique ajustes pedidos.
-3. **Confirme explicitamente a validação final.**
+### Execução
+
+Siga a "Ordem de execução" do TASKS.md, fatia por fatia. O **relatório da fatia** diz o
+que mudou e por quê, os testes criados, e destaca as tasks `medio`. Não espera resposta.
+
+### Verificação (obrigatória antes de entregar)
+
+1. Rode os comandos da seção "Verificação automática" do PLAN.
+2. Rode `/code-review` no diff e corrija os problemas reais que ele apontar.
+3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
+
+### Relatório final
+
+Resumo do que foi entregue por critério da SPEC, resultado da verificação e o que merece
+sua leitura (tasks `medio` e `alto`). Termine oferecendo em uma linha um **quiz** de 3-5
+perguntas sobre o que foi construído (o quê, por quê, alternativa, custo). Só rode se o
+usuário aceitar.
 
 ---
 
@@ -190,30 +211,34 @@ Regra de segurança: na dúvida, `humano`. "Parece simples" / "é só um rename"
 
 | Momento | Condição | Ação |
 |---|---|---|
-| Antes da SPEC | Falta contexto crítico do problema | Pergunte antes de escrever |
-| Fase 1 | Pergunta em aberto que afeta critério | Pergunte (use `AskUserQuestion` quando houver trade-offs) |
+| Fase 0 | Falta contexto crítico do problema | Pergunte, tudo de uma vez |
+| Fase 1 | Pergunta em aberto que muda um critério | Pergunte todas juntas antes do PLAN |
 | Fase 2 | Decisão técnica invalida algo da SPEC | Pare e sinalize |
-| Fase 2 | Ambiguidade da SPEC que afeta tech ou teste | Pergunte antes de planejar |
+| Fase 2 | Ambiguidade da SPEC que afeta técnica ou teste | Pergunte |
 | Fase 3 | >12 tasks | Pare; recomende dividir em duas entregas |
 | Fase 3 | Gap SPEC/PLAN impede caso de teste claro | Pergunte |
-| Fase 3 | Dúvida sobre a classificação de risco de uma task | Classifique como `humano` |
-| Execução | Tentação de rebaixar task `humano`→`auto` p/ parar menos | Proibido; é mudança de SPEC, re-valide |
+| Execução | Task `alto` sem testes aprovados | Não implemente |
+| Execução | Premissa quebrou ou surgiu algo `alto` não previsto | Pare e sinalize |
+| Execução | Tentação de rebaixar risco ou afrouxar teste | Proibido |
 
 ## Princípios
 
-- **Gate sempre = pausa real**: nunca avance entre fases sem confirmação explícita do usuário.
-- **Respostas viram conteúdo, não notas avulsas**: cada resposta a uma "Pergunta em aberto" da SPEC precisa virar critério ou restrição. Cada resposta a uma "Área a explorar" do PLAN precisa virar decisão ou ajuste.
-- **Formato vence prolixidade**: o limite de linhas (100 SPEC / 150 PLAN) força a escolha do que é essencial. Não exceda.
-- **Casos de teste são a spec executável**: cada task tem `entrada → saída`; eles são o que será validado humanamente antes do código.
-- **Blast radius, não tamanho**: o gate escala com raio de impacto e reversibilidade, nunca com o tamanho da entrega. A frustração do usuário com paradas waivia a *cerimônia* (vira lote + checkpoint por fatia), nunca o gate das tasks de alto risco.
-- **Classificação travada no Gate 3**: `humano`/`auto` é aprovado pelo humano; é isso que legitima o `auto`. Durante a execução o agente segue a classificação — não a reabre pra parar menos.
+- **Uma aprovação, depois execução.** O usuário decide o conjunto SPEC+PLAN+TASKS; a
+  execução só o interrompe onde o estrago possível é grande.
+- **Verificação automática no lugar de pausa.** Testes, lint, build e revisão por agente
+  seguram a qualidade de `baixo` e `medio`.
+- **Texto que se explica sozinho.** Termo técnico com explicação, nome de código com
+  contexto, problema-solução-porquê juntos.
+- **Formato vence prolixidade.** Os limites (130 / 190 / 260) forçam a escolher o essencial.
+- **Respostas viram conteúdo.** Cada resposta do usuário vira critério, restrição ou decisão.
+- **Risco travado no gate.** O agente segue a classificação aprovada; não a reabre.
 
-## Racionalizações proibidas (e a realidade)
+## Racionalizações proibidas
 
 | Desculpa | Realidade |
 |---|---|
-| "O usuário disse 'confia, toca o barco'" | Frustração waivia cerimônia, não o gate de alto risco. Ele aprovou a classificação no Gate 3 — siga-a. |
-| "É só um rename, obviamente seguro" | "É só um rename" abre a maioria dos postmortems. O critério é blast radius, não aparência. |
-| "Escrevo teste + código e mostro no fim — é basicamente o gate" | Não. Em `humano` o teste é revisto ANTES do código. O checkpoint consolidado cobre só as `auto`. |
-| "Essa task arriscada parece localizada, me auto-aprovo" | Auto-aprovar contrato/dado/dinheiro/permissão vira o gate em teatro. Na dúvida, `humano`. |
-| "Rebaixo essas pra `auto` pra parar menos" | Reclassificar durante a execução é mudança de SPEC; re-valide. |
+| "É só um rename, marco `baixo`" | O critério é o estrago possível. Rename em contrato público é `alto`. |
+| "Essa task `alto` parece localizada, sigo sem pausa" | Contrato, dado, dinheiro e permissão pausam sempre. |
+| "O teste está atrapalhando, removo" | Teste só muda com motivo registrado; em `alto`, com aprovação. |
+| "Explicar o termo gasta linha" | A explicação fica; corte conteúdo secundário. |
+| "Pulo o `/code-review`, os testes passaram" | A revisão é o que substitui a pausa humana em `baixo` e `medio`. |

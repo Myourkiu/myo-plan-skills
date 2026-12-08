@@ -15,6 +15,7 @@ Output: `./lessons/<slug>/video.mp4` and `video.html`.
 |---|---|---|
 | Voice | Local Kokoro by default; any narrator is one `tts/<name>.py`; ElevenLabs with `--tts elevenlabs` and `ELEVENLABS_API_KEY` in your shell | [ADR 003](../../../docs/adr/003-open-source-by-default.md) |
 | Sync | faster-whisper word times, so animation follows any voice | [ADR 003](../../../docs/adr/003-open-source-by-default.md) |
+| Subtitles | Ask for a subtitled video: the narration is burned in, word by word (`Subs` in `engine/src/kit.tsx`) | |
 | Check | `scripts/review.sh` must exit 0 before the video is done | |
 
 <img src="../../../docs/assets/example-video.gif" alt="video-lesson: a 50-case dataset runs through the prompt and a grader, scoring 45/50" width="720">

@@ -47,6 +47,13 @@ There are no screens. Every object lives the whole video and **morphs**: it move
 - Something coming from outside carries a visible origin mark ("External" in red).
 - `Reveal` (screen darkens, big term) only for the central concept, 1–2 per video.
 
+## Subtitles
+Only when the user asks for a subtitled video (`SUBTITLES = true` in `scenes.tsx`; the piece is `Subs` in `kit.tsx`).
+- The narration verbatim, one line at the bottom (y ≈ 962–1010), each word lighting up as it is spoken. Never rewrite or shorten it.
+- `<Subs>` is the last child of the scene, so it stays readable above a `Reveal`.
+- The drawing, tick labels included, stays above y = 930. Plan the layout for that from the start.
+- Subtitles don't count as the drawing: the rules on captions, text and still stretches apply to everything else as before.
+
 ## Look
 - Pure black background, sand `#C9A96E` accent, blue `#7FA7E8`, red `#E5736B`, greys `G.g1–g6` for hierarchy (all in `ds.tsx` / `kit.tsx`).
 - Corners 4–6 px, never pills, thin borders. Glow only on the active highlight (`env`), never decorative.
@@ -67,3 +74,4 @@ There are no screens. Every object lives the whole video and **morphs**: it move
 10. If there is a parts indicator, is only the current example's part marked?
 11. Is every frame a centered, balanced composition, with no object off in a corner without a reason?
 12. Does every box carry an icon or a logo?
+13. If subtitled: does every line fit on screen, with nothing of the drawing below y = 930 or behind it?

@@ -22,7 +22,7 @@ A **video lesson** is one continuous animated scene, synced word by word to one 
 
 2. **Voice** → `scripts/voice.sh lessons/<slug> [--tts <name>] [--voice <name>]`. Runs the narrator (`tts/<name>.py`, default `kokoro`), then `scripts/align.py` (faster-whisper) for word times. Done when it prints `ok` with ≥ 90% of words heard.
 
-3. **Scene** → `scenes.tsx`. First read `example/durable-objects/scenes.tsx` whole to calibrate how much happens on screen, how the drawing is composed and how objects morph; take the bar, not its subject or positions. Then copy `template/scenes.tsx` and build the animation by every rule in [`STYLE.md`](STYLE.md). Pieces are in `engine/src/kit.tsx` and `engine/src/ds.tsx`. Every time comes from speech: `at('phrase')`, never a fixed second.
+3. **Scene** → `scenes.tsx`. First read `example/durable-objects/scenes.tsx` whole to calibrate how much happens on screen, how the drawing is composed and how objects morph; take the bar, not its subject or positions. Then copy `template/scenes.tsx` and build the animation by every rule in [`STYLE.md`](STYLE.md). Pieces are in `engine/src/kit.tsx` and `engine/src/ds.tsx`. Every time comes from speech: `at('phrase')`, never a fixed second. If the user asked for subtitles (legendas, captions), set `SUBTITLES = true` and follow the Subtitles section of STYLE.md.
 
 4. **Review** → `scripts/review.sh lessons/<slug>`, as many rounds as it takes. Done when it exits 0 **and** you have written one line per item of the STYLE.md checklist naming the strip you checked it on. Fix and rerun on any miss.
 

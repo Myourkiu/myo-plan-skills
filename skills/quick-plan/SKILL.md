@@ -1,13 +1,12 @@
 ---
 name: quick-plan
-description: Use quando o usuário quer um plano leve de arquivo único (PLAN.md) para uma tarefa pequena e bem delimitada — renomear/mover algo, ajustar um contrato, corrigir um bug localizado, pequenas refatorações. Impõe formato estrito (≤60 linhas, ≤8 tasks com casos de teste), gate de validação do PLAN e gate de validação humana dos testes em modo TDD. Acionar quando o usuário disser "plano rápido", "quick plan", "crie um PLAN para X", "/quick-plan", ou similar para tarefas curtas. Para features grandes ou multi-serviço, usar multi_file_workflow.
+description: Use quando o usuário quer um plano leve de arquivo único (PLAN.md) para uma tarefa pequena e bem delimitada — renomear/mover algo, ajustar um contrato, corrigir um bug localizado, pequenas refatorações. Impõe formato estrito (≤90 linhas, ≤8 tasks com casos de teste), texto autoexplicativo (termo técnico explicado entre parênteses), um único gate de aprovação do PLAN, risco em três níveis por task (só `alto` pausa antes do código) e verificação automática antes de entregar. Acionar quando o usuário disser "plano rápido", "quick plan", "crie um PLAN para X", "/quick-plan", ou similar para tarefas curtas. Para features grandes ou multi-serviço, usar multi_file_workflow.
 ---
 
 # Quick Plan Skill
 
-Plano de arquivo único para tarefas pequenas e bem delimitadas — renomear/mover algo,
-ajustar um contrato, corrigir um bug localizado, pequenas refatorações. Gera um único
-PLAN.md e conduz a execução com gates de validação humana.
+Plano de arquivo único para tarefas pequenas e bem delimitadas. Gera um PLAN.md, pede
+**uma** aprovação e executa até o fim, parando só onde o risco é alto ou algo quebra.
 
 Se a tarefa envolve múltiplos serviços, decisões de arquitetura, ou mais de ~8 passos,
 NÃO use esta skill — use a multi_file_workflow.
@@ -15,122 +14,140 @@ NÃO use esta skill — use a multi_file_workflow.
 ## Argumentos
 
 - tdd: true|false — Default: true. Com tdd: true, cada task lista os casos de teste
-  (entrada -> saída) e a execução passa pelo gate de validação dos testes.
+  (entrada -> saída) e os testes são escritos antes do código.
 
 ## Idioma
 
-Respeita o idioma do projeto (PT-BR em projetos como este). Se não for óbvio pelo
-CLAUDE.md/README, pergunte antes de escrever.
+Respeita o idioma do projeto. Se não for óbvio pelo CLAUDE.md/README, pergunte.
+
+## Clareza do texto (vale para o PLAN.md e para tudo que for dito no chat)
+
+O texto precisa ser entendido **sozinho**, por alguém que conhece o projeto mas não
+acompanhou a conversa. Regras:
+
+- **Termo técnico é bem-vindo, mas explicado.** Na primeira vez que aparece no arquivo,
+  vem com explicação curta entre parênteses (até ~12 palavras). Ex.: "idempotência
+  (repetir a mesma chamada não muda o resultado)". Siglas são expandidas do mesmo jeito.
+- **Nome de código nunca aparece solto.** Classe, função, arquivo, tabela, endpoint ou
+  flag: na primeira vez, diga o que é e o que faz. Ex.: "`ImportJobHandler` (classe que
+  processa o CSV enviado pelo usuário)".
+- **Trecho de código citado** vem com uma frase dizendo o que ele faz e por que importa.
+- **Problema, solução e porquê sempre juntos.** Nada de "conforme discutido", "como
+  acima" ou "ver conversa": o que foi decidido é reescrito no arquivo.
+- **Frases curtas e palavras comuns.** Explique uma vez por arquivo, não repita.
+- **Teste do leitor avulso** (auto-revisão antes de apresentar): lendo só este texto,
+  dá para entender o problema, o que vai mudar e por quê, sem perguntar o que é um termo?
+  Se não, corrija.
+
+As explicações contam no limite de linhas. Se estourar, corte conteúdo secundário, nunca
+a explicação.
 
 ## Fluxo
 
-Fase 0 (coleta) -> Fase 1 (PLAN.md) -> Gate A (valida PLAN)
--> Fase 2 (implementação TDD): por task -> escreve testes -> Gate B (valida testes) -> implementa
--> Encerramento (verificação final + resumo)
+Fase 0 (coleta) -> Fase 1 (PLAN.md) -> **Gate único** (aprova o PLAN)
+-> Fase 2 (execução por fatia; pausa só em task `alto`) -> Verificação -> Relatório final
 
 ### Fase 0 — Coleta rápida
 
-Confirme em 2-3 perguntas no máximo:
+Leia primeiro o material-fonte (README do brainstorm, card, conversa) e o código.
+**Não repergunte o que o material já responde.** Só pergunte o que falta, tudo numa
+única mensagem (use AskUserQuestion quando houver opções discretas):
 
-1. Onde criar o PLAN.md e onde mora o material-fonte, se houver.
-2. O que exatamente muda e o que NÃO deve mudar (fora de escopo).
+1. Onde criar o PLAN.md, se não for óbvio.
+2. O que muda e o que NÃO deve mudar (fora de escopo).
 3. Restrições conhecidas (nome literal, compatibilidade a manter, etc.).
 
-Se faltar contexto crítico, PARE e pergunte. Não invente.
+Se nada falta, siga direto para a Fase 1. Se falta contexto crítico, PARE e pergunte.
 
 ### Fase 1 — PLAN.md
 
-Formato: máximo 60 linhas. Seções obrigatórias:
+Formato: **máximo 90 linhas**. Seções obrigatórias:
 
-- Problema — 2-3 frases. O que está errado/faltando e por quê importa.
-- Abordagem — como será feito; decisões técnicas em 1 linha cada, quando houver.
+- Problema — 2-4 frases. O que está errado/faltando, onde isso aparece e por que importa.
+- Abordagem — como será feito e **por que assim**; decisões técnicas em 1-2 linhas cada.
 - Em escopo / Fora de escopo — listas curtas.
 - Restrições — nomes literais, compatibilidade, convenções obrigatórias.
-- Tasks — lista numerada e ordenada (T1, T2, ...), máximo 8, **agrupada em fatias**
-  (cada fatia entrega um comportamento; gate e checkpoint acontecem por fatia). Cada task contém:
-    - `gate: humano | auto` — tag curta no cabeçalho da task, com motivo de ≤6 palavras
-      (ver "Critérios de risco"). Na dúvida: `humano`. (Tag, não linha nova — respeita o teto de 60.)
-    - Arquivos tocados (código e teste, separados).
-    - Mudança — o que muda, em 1-2 frases.
+- Tasks — lista numerada (T1, T2, ...), máximo 8, **agrupada em fatias** (cada fatia
+  entrega um comportamento ponta a ponta). Cada task contém:
+    - `risco: baixo | medio | alto` — tag no cabeçalho, com motivo de ≤6 palavras.
+    - Arquivos tocados (código e teste, separados), cada um com o que é em poucas palavras.
+    - Mudança — o que muda e para quê, em 1-3 frases.
     - Casos de teste (quando tdd: true) — pelo menos caminho feliz + 1 caso de erro,
       no formato (entrada -> saída esperada). Sem código de teste, só os casos.
-- Verificação final — checklist ponta-a-ponta: build limpo, testes passando, e uma
-  checagem de que nada quebrou (ex.: nenhuma referência ao nome antigo restante).
+- Verificação final — comandos de teste, lint (checagem automática de estilo e erros
+  comuns) e build do projeto, mais uma checagem de que nada quebrou.
 
 Proibido no PLAN:
 - Pseudo-código ou implementação.
-- Tasks vagas ("ajustar o que for preciso") — cada task tem arquivos e mudança concretos.
+- Tasks vagas ("ajustar o que for preciso").
 - Mais de 8 tasks — se passar disso, PARE e recomende a multi_file_workflow.
 
-### Critérios de risco (classificação do `gate`)
+### Níveis de risco
 
-`gate: humano` se a task toca **pelo menos um**: contrato público / API consumida por
-terceiros; migração ou escrita destrutiva de dados; autenticação, autorização, segredos,
-permissão; dinheiro / cobrança / saldo / repasse; operação irreversível; alta incerteza
-(não dá pra listar arquivos concretos, área nova, "como" ainda em dúvida).
+| Nível | Quando | O que acontece na execução |
+|---|---|---|
+| `alto` | Toca contrato público / API usada por terceiros; migração ou escrita destrutiva de dados; autenticação, autorização, segredos, permissão; dinheiro / cobrança / saldo; infraestrutura; operação irreversível | **Pausa antes do código:** mostra os testes e espera o "ok" |
+| `medio` | Muda comportamento visível, cria regra de negócio, mexe em área nova ou em vários módulos, ou o "como" ainda tem dúvida | Segue sem parar; testes e diff vão destacados no relatório da fatia para revisão |
+| `baixo` | Localizada, mecânica, bem entendida e **com teste cobrindo o fluxo** (rename mapeado, função pura, texto, refactor interno) | Segue sem parar; aparece resumida no relatório |
 
-`gate: auto` só se localizada, mecânica, bem entendida e com cobertura existente.
+- O que conta é o tamanho do estrago possível e se dá para desfazer, não o tamanho da tarefa.
+- **Na dúvida, `medio`.** `alto` é só para o que toca a lista acima; incerteza sozinha é `medio`.
+- `baixo` sem teste cobrindo o fluxo vira `medio`.
 
-Na dúvida, `humano`. Escopo pequeno **não** rebaixa o gate: o que conta é blast radius e
-reversibilidade, nunca o tamanho da tarefa. "É só um rename" não é critério.
+### Gate único — aprovação do PLAN
 
-### Gate A — validação do PLAN
+1. Apresente o PLAN.md destacando o `risco` de cada task e as fatias.
+2. Dúvidas que mudam comportamento: todas juntas, numa única pergunta.
+3. Aprovado o PLAN, a classificação de risco está aprovada: `baixo` e `medio` rodam sem
+   nova pausa. Não comece a Fase 2 sem o "ok".
 
-1. Apresente o PLAN.md, com destaque para a **classificação `gate:` de cada task e as fatias**.
-2. Se houver ambiguidade que afete uma task, pergunte (use AskUserQuestion quando
-   houver opções discretas com trade-offs).
-3. A validação do `gate:` aqui **É** a aprovação da estratégia de paradas: aprovada a
-   classificação, as tasks `auto` rodam sem novo gate (só com stops por exceção). É isto que
-   legitima o `auto` — o agente não se auto-autoriza depois.
-4. Confirme explicitamente a validação antes de avançar. Não comece a Fase 2 sem o "ok".
+### Fase 2 — Execução
 
-### Fase 2 — Implementação TDD (quando tdd: true)
+Trabalhe por fatia, na ordem do PLAN. Para cada task:
 
-Trabalhe por fatia, seguindo a ordem do PLAN. Para cada task:
-
-1. Escreva os testes a partir dos casos listados na task — só os testes, sem implementação.
-2. `gate: humano` → Gate B: apresente os testes e confirme explicitamente que estão corretos
-   antes de implementar. Pausa real. As tasks `humano` da mesma fatia podem ser validadas
-   num Gate B só (em lote por fatia), não uma a uma.
-   `gate: auto` → siga direto pra implementação; os casos já foram aprovados no Gate A.
+1. Escreva os testes a partir dos casos listados — só os testes.
+2. `alto` → apresente os testes e espere o "ok" antes de implementar. Tasks `alto` da
+   mesma fatia são validadas juntas, numa pausa só. `medio` e `baixo` → siga direto.
 3. Implemente até os testes passarem.
-4. Teste validado que falha durante a implementação: NÃO edite o teste — corrija o código,
-   ou pause e sinalize suspeita de teste errado. Editar teste validado exige nova
-   justificativa e re-validação (é mudança de spec).
-5. Rebaixar uma task de `humano` para `auto` durante a execução (pra parar menos) é proibido —
-   é mudança de spec, re-valide. Stops por exceção valem SEMPRE, inclusive em `auto`: pare se
-   uma premissa do PLAN quebrar ou surgir ambiguidade que mude comportamento.
-6. Ao fim de cada fatia, apresente um checkpoint consolidado das tasks `auto` (testes + diff
-   por task) para revisão em bloco. O checkpoint NÃO substitui o Gate B das `humano`.
+4. **Nunca apague, pule ou afrouxe um teste para fazê-lo passar.** Se o teste parece
+   errado: em `alto`, pare e sinalize; em `medio`/`baixo`, corrija e registre o motivo
+   no relatório da fatia.
+5. Rebaixar o risco de uma task durante a execução é proibido — é mudança de plano.
+6. Pare sempre (em qualquer nível) se uma premissa do PLAN quebrar, surgir ambiguidade
+   que mude comportamento, ou a task precisar tocar algo da lista de `alto` não previsto.
+7. Ao fim de cada fatia, escreva o **relatório da fatia** (o que mudou e por quê, testes
+   criados, destaque das tasks `medio`) e **siga para a próxima sem esperar resposta**.
 
-Nunca implemente código de uma task `humano` cujos testes não passaram pelo Gate B.
+Com tdd: false: não há pausa de testes; tasks `alto` pausam para mostrar o diff antes de seguir.
 
-Com tdd: false: não há Gate B; implemente as tasks na ordem e rode a Verificação final.
+### Verificação (obrigatória antes de entregar)
 
-### Encerramento
+1. Rode testes, lint e build/checagem de tipos — os que o projeto tiver.
+2. Rode `/code-review` no diff e corrija os problemas reais que ele apontar.
+3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
 
-Após a última task, rode a Verificação final do PLAN e apresente um resumo objetivo
-do que mudou em código e testes.
+### Relatório final
+
+Resumo do que mudou em código e testes, resultado da verificação e o que merece sua
+leitura (tasks `medio` e `alto`). Se houve task `medio` ou `alto`, termine oferecendo
+em uma linha um **quiz** de 3-5 perguntas sobre o que foi construído (o quê, por quê,
+alternativa, custo). Só rode se o usuário aceitar.
 
 ## Regras de PARE
 
 - Fase 0 — falta contexto crítico -> pergunte antes de escrever.
-- Fase 1 — a tarefa cresce além de 8 tasks -> pare; recomende multi_file_workflow.
-- Fase 1 — não consegue listar arquivos concretos de uma task -> pare; explore o código antes.
-- Fase 1 — dúvida sobre a classificação de risco de uma task -> classifique como `humano`.
-- Gate B — teste validado falha e o teste parece errado -> pare e sinalize; não edite o teste sozinho.
-- Execução — tentação de rebaixar task `humano`→`auto` pra parar menos -> proibido; é mudança de spec, re-valide.
+- Fase 1 — passou de 8 tasks -> pare; recomende multi_file_workflow.
+- Fase 1 — não consegue listar arquivos concretos de uma task -> explore o código antes.
+- Execução — task `alto` sem testes aprovados -> não implemente.
+- Execução — premissa quebrou ou apareceu algo de risco `alto` não previsto -> pare.
 
 ## Princípios
 
-- Um arquivo, gates reais. O plano é leve (1 arquivo), mas os gates — do PLAN e dos
-  testes — são pausas de verdade. Nunca avance sem confirmação explícita.
-- Blast radius, não tamanho. O gate escala com raio de impacto e reversibilidade, nunca
-  com o tamanho da tarefa. Escopo pequeno não compra menos validação. A frustração do
-  usuário com paradas waivia a cerimônia (vira lote + checkpoint por fatia), nunca o gate
-  das tasks de alto risco. "Confia, toca o barco" não rebaixa contrato/dado/dinheiro/permissão.
-- Concretude vence prolixidade. Cada task aponta arquivos e mudança reais; o limite de
-  60 linhas força isso.
-- Testes são spec executável. Os casos da task viram testes, validados no Gate B (tasks
-  `humano`) antes de qualquer implementação.
-- Se cresceu, troque de skill. Esta skill é para o que é pequeno de verdade.
+- **Uma aprovação, depois execução.** O usuário decide o plano; a execução só o
+  interrompe onde o estrago possível é grande.
+- **Verificação automática no lugar de pausa.** Testes, lint, build e revisão por agente
+  seguram a qualidade de `baixo` e `medio`.
+- **Texto que se explica sozinho.** Termo técnico com explicação, nome de código com
+  contexto, problema-solução-porquê juntos.
+- **Concretude dentro do limite.** 90 linhas forçam a escolher o essencial.
+- **Se cresceu, troque de skill.**

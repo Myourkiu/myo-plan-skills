@@ -7,13 +7,14 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {Inbox} from 'lucide-react';
 import {Cue, D, makePoster, makeStage, measure, Reveal, revealCues, Scene, useFontsReady, useT, W} from '../ds';
-import {BLUE, Box, env, G, Glyphs, kf, LogoSvg, makeAt, mix, Obj, Roll, Sig, useK, Wire} from '../kit';
+import {BLUE, Box, env, G, Glyphs, kf, LogoSvg, makeAt, mix, Obj, Roll, Sig, Subs, useK, Wire} from '../kit';
 import A from './current.anchors.json';
 import WORDS from './current.words.json';
 
 const a = A as Record<string, number>;
 const at = makeAt(WORDS as any);
 const END = a.end;
+const SUBTITLES = false;         // ▸ true only when the user asked for a subtitled video (then keep the drawing above y = 930)
 const sig = (x: number, c?: string, back?: boolean): Sig => ({at: x, c, back});
 
 /* ▸ Every time comes from speech. If the phrase isn't in the audio, makeAt throws. */
@@ -54,6 +55,9 @@ const Main = () => {
     </div>
 
     <Reveal at={T.concept} dur={2.4} term="▸ Term" def="▸ short definition" />
+
+    {/* subtitles: always the last child, so they stay above a Reveal */}
+    {SUBTITLES && <Subs words={WORDS as any} end={END} />}
   </AbsoluteFill>);
 };
 

@@ -190,3 +190,47 @@ export const LWire: React.FC<{a: Obj; b: Obj; draw: number; sigs?: Sig[]}> = ({a
       return h > 0 && tl < 1 ? <polyline key={i} points={seg(tl, h)} fill="none" stroke={g.c ?? D.sand} strokeWidth={4} strokeLinecap="round" /> : null; })}
   </svg>;
 };
+
+/* ── subtitles (only when the user asks for a subtitled video) ── */
+type SubWord = {w: string; t: number; line?: string};
+type SubChunk = {ws: SubWord[]; t0: number; t1: number};
+const _subs = new WeakMap<object, SubChunk[]>();
+/** Splits the aligned words into one-line phrases: by sentence, short sentences joined with a neighbour,
+ *  long ones cut into parts of similar length (preferably after a comma). */
+export const subChunks = (words: SubWord[], end: number, max = 46): SubChunk[] => {
+  const hit = _subs.get(words); if (hit) return hit;
+  const len = (ws: SubWord[]) => ws.reduce((n, x) => n + x.w.length + 1, -1);
+  const out: SubChunk[] = [], lines: SubWord[][] = [];
+  words.forEach((x, i) => { if (!i || words[i - 1].line !== x.line) lines.push([]); lines[lines.length - 1].push(x); });
+  lines.forEach((ln) => {
+    const sents: SubWord[][] = [[]];
+    ln.forEach((x, i) => { sents[sents.length - 1].push(x); if (/[.?!:]$/.test(x.w) && i < ln.length - 1) sents.push([]); });
+    for (let i = 0; i < sents.length; i++) {
+      if (len(sents[i]) >= 16 || sents.length === 1) continue;
+      const j = i < sents.length - 1 && len(sents[i]) + 1 + len(sents[i + 1]) <= max ? i : i > 0 && len(sents[i - 1]) + 1 + len(sents[i]) <= max ? i - 1 : -1;
+      if (j >= 0) { sents.splice(j, 2, [...sents[j], ...sents[j + 1]]); i = -1; }
+    }
+    sents.forEach((st) => {
+      const n = Math.ceil(len(st) / max); let from = 0;
+      for (let part = 1; part <= n; part++) {
+        let cut = st.length;
+        if (part < n) { const goal = len(st) * part / n; let best = 1e9, cum = -1;
+          st.forEach((x, i) => { cum += x.w.length + 1; const d = Math.abs(cum - goal) - (/,$/.test(x.w) ? 7 : 0); if (i + 1 > from && i < st.length - 1 && d < best) { best = d; cut = i + 1; } }); }
+        const ws = st.slice(from, cut); from = cut;
+        if (ws.length) out.push({ws, t0: ws[0].t, t1: 0});
+      }
+    });
+  });
+  out.forEach((c, i) => { c.t1 = Math.min(i < out.length - 1 ? out[i + 1].t0 - 0.05 : end, c.ws[c.ws.length - 1].t + 1.8); });
+  _subs.set(words, out); return out;
+};
+/** Burned-in subtitles: the narration verbatim, one line at the bottom, each word lighting up as it is spoken.
+ *  `<Subs words={WORDS} end={END} />` as the LAST child of the scene (so it stays above a Reveal). Keep the drawing above y = 930. */
+export const Subs: React.FC<{words: SubWord[]; end: number; y?: number; size?: number}> = ({words, end, y = 962, size = 40}) => {
+  const t = useT();
+  const c = subChunks(words, end).find((q) => t >= q.t0 - 0.05 && t < q.t1);
+  if (!c) return null;
+  return (<div style={{position: 'absolute', left: 0, width: W, top: y, textAlign: 'center', fontFamily: FONT, fontWeight: 500, fontSize: size, lineHeight: 1.2, whiteSpace: 'pre'}}>
+    {c.ws.map((x, i) => <span key={i} style={{color: t >= x.t - 0.04 ? D.text : G.g3}}>{(i ? ' ' : '') + x.w}</span>)}
+  </div>);
+};

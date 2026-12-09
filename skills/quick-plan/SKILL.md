@@ -103,6 +103,10 @@ Proibido no PLAN:
 
 ### Fase 2 — Execução
 
+**Card de board:** se a tarefa vem de um card e a sessão tem uma skill ou plugin de board,
+o card acompanha a execução pelo fluxo dele, sem esperar pedido: no início da execução e
+na entrega, faça o que esse fluxo manda. Sem fluxo de board carregado, não mexa no card.
+
 Trabalhe por fatia, na ordem do PLAN. Para cada task:
 
 1. Escreva os testes a partir dos casos listados — só os testes.

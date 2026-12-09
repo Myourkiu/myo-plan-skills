@@ -55,6 +55,8 @@ analisado (`git log -1 --format='%h %ci'`).
   investigação mudou ou completou algo. Status: `refeita em <data> sobre <branch> <commit> — só
   análise, nada foi alterado`. A Fase 1 não se toca.
 - Não comentar, não atribuir, não mover coluna: triagem não é pegar o card.
+- Escolhida a saída e aprovado o plano, o card passa a andar pelas colunas: isso é do
+  `quick-plan`/`multi_file_workflow` (seção de execução), não desta skill.
 - Nada mudou desde a última triagem: não regravar; dizer isso na resposta.
 
 ### 5. Responder (formato fixo)

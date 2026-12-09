@@ -189,6 +189,10 @@ entre SPEC e PLAN impedir casos de teste claros.
 
 ### Execução
 
+**Card de board:** se a tarefa vem de um card e a sessão tem uma skill ou plugin de board,
+o card acompanha a execução pelo fluxo dele, sem esperar pedido: no início da execução e
+na entrega, faça o que esse fluxo manda. Sem fluxo de board carregado, não mexa no card.
+
 Siga a "Ordem de execução" do TASKS.md, fatia por fatia. O **relatório da fatia** diz o
 que mudou e por quê, os testes criados, e destaca as tasks `medio`. Não espera resposta.
 

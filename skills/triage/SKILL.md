@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Triagem de um card ou problema — investiga o código (medindo, sem confiar no card), explica o problema de forma simples com os trechos de código comentados (o que é, o que faz, por que importa) e fecha com uma triagem curta (causa, alcance, impacto, saídas com custo e recomendação). Só análise, nada de código é alterado. Usar quando o Pedro passar um link de card (Trello/ClickUp) ou descrever um problema e pedir "triagem", "triar", "refaz a triagem", "me explica esse bug", "/triage".
+description: Triagem de um card ou problema — investiga o código (medindo, sem confiar no card), explica o problema de forma simples com os trechos de código comentados (o que é, o que faz, por que importa) e fecha com uma triagem curta (causa, alcance, impacto, saídas com custo e recomendação). Só análise, nada de código é alterado. Usar quando o usuário passar um link de card de um board ou descrever um problema e pedir "triagem", "triar", "refaz a triagem", "me explica esse bug", "/triage".
 argument-hint: "[link do card ou descrição do problema]"
 ---
 
@@ -23,8 +23,9 @@ Não implementa, não commita, não mexe em teste.
 
 ### 1. Material de partida
 
-- **Card do Trello**: carregar `nomadfy:trello` antes de qualquer tool do Trello, e ler o card
-  inteiro (`get_card`) e os comentários. Card do ClickUp: ler pelo conector.
+- **Card de board**: se a sessão tem uma skill ou plugin de board, carregar antes de qualquer
+  tool do board. Ler o card inteiro (descrição completa, sem truncar) e os comentários, pelo
+  conector ou servidor disponível.
 - **Problema descrito no chat**: usar o texto como está; perguntar só o que impede de começar
   (qual tela, qual conta, qual repositório), tudo numa mensagem.
 - Ler o `CLAUDE.md` de cada repositório envolvido antes do código: ele marca domínio obsoleto e
@@ -51,9 +52,9 @@ analisado (`git log -1 --format='%h %ci'`).
 
 ### 4. Card
 
-- Card de bug do Trello: atualizar a **Fase 2** (template do `nomadfy:trello`) quando a
-  investigação mudou ou completou algo. Status: `refeita em <data> sobre <branch> <commit> — só
-  análise, nada foi alterado`. A Fase 1 não se toca.
+- Card com seção de triagem no template do board: atualizá-la quando a investigação mudou ou
+  completou algo. Status: `refeita em <data> sobre <branch> <commit> — só
+  análise, nada foi alterado`. O relato de quem abriu o card não se toca.
 - Não comentar, não atribuir, não mover coluna: triagem não é pegar o card.
 - Escolhida a saída e aprovado o plano, o card passa a andar pelas colunas: isso é do
   `quick-plan`/`multi_file_workflow` (seção de execução), não desta skill.

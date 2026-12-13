@@ -6,7 +6,8 @@ conclui a nota: primeiro entende, depois fixa. A fonte é a nota, nada de novo.
 
 O quiz e os cartões não fazem a mesma coisa. O quiz prova hoje que a pessoa entendeu: ela
 **reconhece** a certa entre opções. O cartão mantém a ideia viva por meses: ela **lembra** sem
-opção nenhuma. Os dois podem cobrir as mesmas ideias, mas nunca com a mesma pergunta.
+opção nenhuma. Os dois podem cobrir as mesmas ideias, mas nunca cobrar a mesma coisa: cartão com
+a mesma pergunta de uma questão do quiz, ou cuja resposta é o gabarito dela, é repetido.
 
 Se a biblioteca tem regras próprias de cartões (pasta, nome, campos, agente revisor), elas valem
 no lugar deste arquivo. O que segue é o padrão quando não há regra.
@@ -28,6 +29,8 @@ no lugar deste arquivo. O que segue é o padrão quando não há regra.
   `estudo-baralho: true` marca o arquivo como baralho e o tira da lista de notas. `estudo-nota`
   liga os cartões à nota: é assim que eles esperam a nota ser concluída e que a revisão oferece
   "abrir a nota". Nota sem `estudo-id` ganha um, como manda o `MODELO.md` ("Cabeçalho").
+- Se a biblioteca pede tags, a linha delas vem logo depois do cabeçalho, com uma linha em branco
+  antes do primeiro cartão. `#ia` (sem espaço depois do `#`) é tag, não título, e o app a ignora.
 - Depois do cabeçalho, um cartão por bloco, com **uma linha em branco entre um e outro**. Linha em
   branco dentro de um cartão o parte em dois, inclusive entre a pergunta e um bloco de código
   (só dentro do bloco de código ela não conta).
@@ -35,7 +38,7 @@ no lugar deste arquivo. O que segue é o padrão quando não há regra.
   `estudo-nota: <id da nota>` na pasta dela e na `Desafios/` (um com `estudo-baralho` é o
   baralho, um com `estudo-quiz` é o quiz). Se já há cartões, os novos entram nesse lugar. Nunca
   criar um segundo baralho para a mesma nota.
-- Se há quiz, lê-lo antes de escrever, para nenhum cartão repetir uma pergunta dele.
+- Se há quiz, lê-lo antes de escrever, para nenhum cartão cobrar o mesmo que uma pergunta dele.
 
 ## Os quatro tipos
 
@@ -60,7 +63,7 @@ O(n²): para cada um dos n pedidos, o laço de dentro dá n voltas.
 
 Recordação ativa ::: Tirar a resposta da memória, sem olhar, em vez de reler.
 
-Os três passos da revisão são ==ler a pergunta==, ==tentar lembrar sem olhar== e ==conferir a resposta==.
+No FSRS, cada cartão guarda duas medidas: a ==dificuldade== e a ==estabilidade==.
 ````
 
 Cuidados com a escrita, que o leitor do app interpreta:
@@ -69,7 +72,7 @@ Cuidados com a escrita, que o leitor do app interpreta:
   `std::vector`) vai sempre entre crases.
 - Nunca escrever `^id`: o app grava o id de cada cartão na primeira leitura. Num baralho que já
   existe, nunca mexer numa linha `^id` nem no ` ^id` do fim de uma linha.
-- Um título (`#`) separa cartões e não vira cartão. Não é preciso usar.
+- Um título (`#` seguido de espaço) separa cartões e não vira cartão. Não é preciso usar.
 
 ## Como escrever um cartão bom
 
@@ -93,10 +96,15 @@ serve?**
    feita, quando usar. Repetir a ideia por ângulos diferentes não é redundância ruim. Ângulo
    diferente é resposta diferente: dois cartões com a mesma resposta são um cartão repetido.
 6. **Listas: nunca "quais são os quatro…?".** Lista fechada e curta vira uma omissão com um
-   trecho por item, na ordem da nota. Lista aberta vira perguntas sobre exemplos dela.
+   trecho por item, na ordem da nota, desde que cada item seja um termo que a nota nomeou
+   (`name`, `description`, `input_schema`). Itens genéricos ("as regras", "o formato") se
+   adivinham ou se trocam por sinônimo: aí, uma pergunta só sobre o item que importa. Lista
+   aberta vira perguntas sobre exemplos dela.
 7. **Processo: um cartão por passo-chave** ("depois de X, o que acontece?"), nunca a receita
    inteira numa resposta.
-8. **Ideias irmãs, que se confundem, ganham cartão de contraste** ("o que diferencia A de B?").
+8. **Ideias irmãs, que se confundem, ganham cartão de contraste**, e a pergunta nomeia a
+   diferença que cobra ("quem é o dono do texto de A, e quem é o de B?"). "O que diferencia A de
+   B?" solto aceita várias respostas certas.
 9. **Código curto**, até 8 linhas, saído dos exemplos da nota. A pergunta é o que o código faz ou
    por que é assim; nunca "escreva o código".
 10. **Omissão esconde o que importa:** o termo central ou o número, nunca uma palavra qualquer.
@@ -105,7 +113,7 @@ serve?**
 |---|---|---|
 | `Repetição espaçada é boa? :: Sim` | Sim ou não, responde no chute | `Por que revisar perto de esquecer rende mais que revisar logo? :: …` |
 | `O que é o FSRS? :: Um algoritmo que calcula o intervalo, usa a dificuldade e a estabilidade…` | Várias ideias numa resposta | Um cartão para "o que calcula" e um para cada coisa que ele usa |
-| `Quais são os passos da revisão? :: …` | Lista pedida de uma vez | A omissão com um trecho por passo |
+| `O que o FSRS guarda de cada cartão? :: …` | Lista pedida de uma vez | A omissão com um trecho por item |
 | `Ele aumenta quando? :: …` | Sem contexto: "ele" quem? | `Na repetição espaçada, quando o intervalo aumenta? :: …` |
 
 ## Quantidade
@@ -115,18 +123,25 @@ serve?**
 - O teto vale para qualquer nota, mesmo longa ou fora do formato do `MODELO.md`. Primeiro a
   ideia central, os limites dela e o erro típico; depois os detalhes de uso (sintaxe, API).
 - Cada cartão custa revisão por meses. Detalhe que a pessoa não precisa lembrar não vira cartão.
-- Maioria de pergunta e resposta. Invertido e omissão só onde a regra da tabela pede.
+- Passou do teto: o cartão novo entra no lugar do detalhe menos importante, ou fica de fora e
+  vai no relato. Nunca passar de 15 para cobrir tudo.
+- Maioria de pergunta e resposta, contando os cartões de revisão. Invertido e omissão só onde a
+  regra da tabela pede.
 
 ## Validar
 
 1. Lançar um agente passando **só** os caminhos do baralho, da nota e do quiz (se houver). Se a
-   biblioteca tem um `revisor-cartoes`, usar o dela. Senão, um agente genérico com esta
-   instrução: para cada cartão, conferir se a resposta está na nota e está certa; se pergunta uma
-   coisa só; se outra resposta também serviria; se dá para acertar sem lembrar (chute entre duas
-   opções, pista, gramática); se a pergunta se entende sem a nota aberta; se repete uma pergunta
-   do quiz. Vários cartões sobre a mesma ideia, cada um com uma resposta diferente, não são
-   repetição. No fim, dizer se a ideia central da nota ficou sem cartão. Devolver só as falhas.
+   biblioteca tem um `revisor-cartoes`, usar o dela. Senão, um agente genérico com a tabela "Os
+   quatro tipos" (para ele ler a escrita) e esta instrução: para cada cartão, conferir se a
+   resposta está na nota e está certa; se pergunta uma coisa só; se outra resposta também
+   serviria; se dá para acertar sem lembrar (chute entre duas opções, pista, gramática); se a
+   pergunta se entende sem a nota aberta; se cobra o mesmo que uma pergunta do quiz (a mesma
+   pergunta, ou a resposta igual ao gabarito dela). Vários cartões sobre a mesma ideia, cada um
+   com uma resposta diferente, não são repetição. No fim, dizer se a ideia central da nota ficou
+   sem cartão. Devolver só as falhas dos cartões; não propor mudança na nota nem no quiz. Erro
+   da nota vai numa linha à parte no fim.
 2. Conferir a escrita: cada cartão separado por linha em branco, nenhum `::` ou `==` solto em
    código, nenhum `^id` escrito pela skill.
 3. Corrigir e entregar. Segunda rodada só se o revisor achou uma resposta que a nota não
-   sustenta; nunca uma terceira.
+   sustenta (diz mais ou outra coisa do que a nota); nunca uma terceira. Erro da nota apontado
+   pelo revisor vai para o relato: os cartões não mudam a nota.

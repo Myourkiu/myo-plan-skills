@@ -73,6 +73,10 @@ Só agora o termo técnico, apontando para o que o leitor acabou de ver:
 A correção aplicada ao MESMO cenário, com os números de antes e depois.
 Dizer qual parte do problema cada correção remove e qual ela não remove.
 
+### 6. O que custa (só quando há uma escolha)
+Os trade-offs (o que se ganha e o que se paga em troca), no MESMO cenário: uma tabela com
+"ganha" e "paga", e os casos concretos em que a solução **não** vale a pena e o que usar no lugar.
+
 ---
 
 ### O que ficou para depois
@@ -90,7 +94,12 @@ Regras do esqueleto:
 - **O mapa** é um diagrama só, logo depois do problema: o mundo onde o conceito vive (um sistema,
   um processo) com o conceito destacado como a peça que ele acrescenta. De 4 a 7 elementos, só
   rótulos. O mapa orienta; as seções explicam.
-- **Um exemplo só, do começo ao fim.** O cenário da seção 1 é o mesmo das seções 2, 3 e 5.
+- **Um exemplo só, do começo ao fim.** O cenário da seção 1 é o mesmo das seções 2, 3, 5 e 6.
+- **O que custa entra quando a nota ensina uma decisão**: usar ou não usar, este caminho ou
+  aquele (ex.: servidor local ou remoto, regra no prompt ou validada em código). Nota que só
+  explica o que uma coisa é (ex.: o que é um modelo de linguagem) não tem escolha e não leva a
+  seção; inventar um trade-off ali confunde. Quando entra, cada custo vem demonstrado como o resto
+  (número, exemplo), não só afirmado.
 - **Pré-requisitos** some quando a nota é a primeira de uma área. Listar só os diretos, em ordem
   de estudo. Nunca criar a nota de pré-requisito por conta própria.
 - **Aviso de armadilha** (o erro típico de quem está começando) entra onde a armadilha aparece,

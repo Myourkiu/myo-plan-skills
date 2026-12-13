@@ -93,7 +93,8 @@ serve?**
    trecho. A sigla do próprio conceito não conta como pista. Termo cujo nome já diz o que ele é
    (`max_tokens`, `retry-after`, "sem estado"): o cartão pergunta o porquê ou a consequência dele,
    nunca o que ele é. A explicação entre parênteses de um termo da pergunta diz o que o termo é,
-   nunca a resposta.
+   nunca a resposta. Responder porque entendeu a ideia da nota não é pista: é o objetivo. Pista é
+   dar para responder só pela pergunta, sem saber o assunto.
 4. **Se entende sozinha.** A pergunta carrega o contexto em poucas palavras ("Na repetição
    espaçada, …"), porque a revisão mistura assuntos. Pronome sem dono ("ele", "isso") não serve.
 5. **A ideia, não só o fato.** A ideia central da nota ganha de 2 a 4 cartões, cada um por um
@@ -129,7 +130,9 @@ serve?**
   invertido. Nota pequena pode ter menos; nunca menos de 4.
 - O teto vale para qualquer nota, mesmo longa ou fora do formato do `MODELO.md`. Primeiro a
   ideia central, os limites dela e o erro típico; depois os detalhes de uso (sintaxe, API).
-- Cada cartão custa revisão por meses. Detalhe que a pessoa não precisa lembrar não vira cartão.
+- Cada cartão custa revisão por meses. Detalhe que a pessoa não precisa lembrar não vira cartão,
+  nem número que a nota só cita de uma documentação ("quantas frases a Anthropic pede", "menos de
+  20 ferramentas"). Número vira cartão quando a nota ensina por que ele é assim.
 - Passou do teto: o cartão novo entra no lugar do detalhe menos importante, ou fica de fora e
   vai no relato. Nunca passar de 15 para cobrir tudo.
 - Maioria de pergunta e resposta, contando os cartões de revisão. Invertido e omissão só onde a
@@ -141,13 +144,15 @@ serve?**
    biblioteca tem um `revisor-cartoes`, usar o dela. Senão, um agente genérico com a tabela "Os
    quatro tipos" (para ele ler a escrita) e esta instrução: para cada cartão, conferir se a
    resposta está na nota e está certa; se pergunta uma coisa só; se outra resposta também
-   serviria; se dá para acertar sem lembrar (chute entre duas opções, pista, nome de termo que já
-   diz a resposta, gramática); se a pergunta se entende sem a nota aberta; se cobra o mesmo que
-   uma pergunta do quiz (a mesma pergunta, ou a resposta igual à opção certa dela; a `explicacao`
-   do quiz não conta). Vários cartões sobre a mesma ideia, cada um com uma resposta diferente,
-   não são repetição. No fim, dizer se a ideia central da nota ficou sem cartão. Devolver só as
-   falhas dos cartões; não propor mudança na nota nem no quiz. Erro da nota vai numa linha à
-   parte no fim.
+   serviria; se dá para acertar só pela pergunta, sem saber o assunto (chute entre duas opções,
+   pista, nome de termo que já diz a resposta, gramática; deduzir da ideia central da nota não é
+   falha); se é número citado de documentação sem o porquê; se a pergunta se entende sem a nota
+   aberta; se cobra o mesmo que uma pergunta do quiz (a mesma pergunta, ou a resposta igual à
+   opção certa dela; a `explicacao` do quiz não conta). Vários cartões sobre a mesma ideia, cada
+   um com uma resposta diferente, não são repetição. No fim, dizer se a ideia central da nota
+   ficou sem cartão. Devolver só as falhas reais dos cartões, poucas e certeiras em vez de muitas
+   e discutíveis; não propor mudança na nota nem no quiz. Erro da nota vai numa linha à parte no
+   fim.
 2. Conferir a escrita: cada cartão separado por linha em branco, nenhum `::` ou `==` solto em
    código, nenhum `^id` escrito pela skill.
 3. Corrigir e entregar. Há segunda rodada em dois casos: o revisor achou uma resposta que a nota

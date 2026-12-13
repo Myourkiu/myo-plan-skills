@@ -1,7 +1,7 @@
 ---
 name: study-note
-description: Use quando o usuário quer uma nota de estudo que ensine UM conceito a quem nunca viu o assunto — "nota de estudo sobre X", "me explica X do zero", "cria a nota de X para o vault", "/study-note X". Gera a nota em Markdown (padrão) com diagramas SVG anexos e um quiz em arquivo separado, no formato que o Obsidian e o app de estudos (Encore) leem. Com a flag explícita `--html [pasta]`, gera no lugar a versão em HTML de página única. Parte do problema que obriga o conceito a existir, só depois dá o nome técnico, e passa por uma revisão de leitor leigo antes de entregar. Para aula avulsa só em HTML, sem biblioteca, usar `lesson`.
-argument-hint: "<conceito> [link, arquivo ou material] [--dest <pasta>] [--html [pasta]] [--dark] [--sem-quiz]"
+description: Use quando o usuário quer uma nota de estudo que ensine UM conceito a quem nunca viu o assunto — "nota de estudo sobre X", "me explica X do zero", "cria a nota de X para o vault", "/study-note X". Gera a nota em Markdown (padrão) com diagramas SVG anexos, um quiz e um baralho de flashcards em arquivos separados, no formato que o Obsidian e o app de estudos (Encore) leem. Com a flag explícita `--html [pasta]`, gera no lugar a versão em HTML de página única. Parte do problema que obriga o conceito a existir, só depois dá o nome técnico, e passa por uma revisão de leitor leigo antes de entregar. Com `--so-cartoes <nota>`, cria só os flashcards de uma nota que já existe. Para aula avulsa só em HTML, sem biblioteca, usar `lesson`.
+argument-hint: "<conceito> [link, arquivo ou material] [--dest <pasta>] [--html [pasta]] [--dark] [--sem-quiz] [--sem-cartoes] [--so-cartoes <nota>]"
 ---
 
 # Study Note
@@ -9,13 +9,15 @@ argument-hint: "<conceito> [link, arquivo ou material] [--dest <pasta>] [--html 
 Uma **nota de estudo** ensina uma ideia central a quem nunca viu o assunto. O leitor termina em uma
 sentada, consegue explicar a ideia com as próprias palavras e já consegue fazer exercícios sobre ela.
 
-A skill entrega três coisas: a nota, os diagramas e o quiz. Cada uma tem um arquivo de regras:
+A skill entrega quatro coisas: a nota, os diagramas, o quiz e os cartões. Cada uma tem um arquivo
+de regras:
 
 | Arquivo | O que define |
 |---|---|
 | [`MODELO.md`](MODELO.md) | Como a nota é montada e escrita (o esqueleto, a linguagem, o tamanho) |
 | [`DIAGRAMAS.md`](DIAGRAMAS.md) | Quando desenhar e como fazer um SVG que funcione como anexo |
 | [`QUIZ.md`](QUIZ.md) | O arquivo de quiz e como escrever alternativas erradas boas |
+| [`CARTOES.md`](CARTOES.md) | O arquivo de baralho, os tipos de cartão e como escrever um cartão bom |
 | [`REVISOR.md`](REVISOR.md) | A revisão de leitor leigo, obrigatória antes de entregar |
 | [`HTML.md`](HTML.md) | A versão em HTML, só com `--html` |
 | [`contar.py`](contar.py) | Conta as palavras de prosa da nota, para conferir o tamanho |
@@ -30,6 +32,11 @@ A skill entrega três coisas: a nota, os diagramas e o quiz. Cada uma tem um arq
   Se o material passado for uma nota que já existe, o HTML é a versão dela. Ver `HTML.md`.
 - `--dark`: tema escuro, só vale junto com `--html`.
 - `--sem-quiz`: não gera o arquivo de quiz.
+- `--sem-cartoes`: não gera o baralho de cartões.
+- `--so-cartoes <nota>`: só os cartões de uma nota que já existe. Ler a nota inteira (ela é a
+  única fonte: nada de pesquisa), o quiz e o baralho dela, se houver, e seguir só os passos 7 e 9.
+  Sem quiz, não criar um. Nunca alterar o texto da nota; o único acréscimo permitido é o
+  `estudo-id`, se ela não tiver.
 
 Sem `--html`, nunca gerar HTML. O HTML nunca é gravado dentro da biblioteca: o app de estudos não
 renderiza HTML, e o arquivo apareceria como lixo na árvore de notas.
@@ -37,7 +44,8 @@ renderiza HTML, e o arquivo apareceria como lixo na árvore de notas.
 ## Regras da biblioteca vêm primeiro
 
 A biblioteca (a pasta de notas, como um cofre do Obsidian) pode ter regras próprias num `CLAUDE.md`.
-Ler esse arquivo antes de começar. A divisão é esta:
+Ler esse arquivo antes de começar: procurar na pasta de destino (ou da nota) e nas de cima, até a
+raiz da biblioteca (a pasta com `.obsidian/`, ou a primeira com um `CLAUDE.md`). A divisão é esta:
 
 - **A biblioteca manda** em organização e publicação: pasta, nome do arquivo, tags, campos do
   cabeçalho, roadmap, linguagem dos exemplos de código, agentes revisores, o que nunca fazer.
@@ -71,9 +79,12 @@ Ler esse arquivo antes de começar. A divisão é esta:
 6. **Quiz** em arquivo separado (`QUIZ.md`), a menos que venha `--sem-quiz`. Nunca pôr pergunta
    com gabarito dentro da nota: o Obsidian mostraria a resposta junto.
 
-7. **Fechar na biblioteca** o que as regras dela pedirem (item no roadmap, links, versão).
+7. **Cartões** em arquivo de baralho separado (`CARTOES.md`), a menos que venha `--sem-cartoes`.
+   Escrever depois do quiz, para não repetir as perguntas dele.
 
-8. **Relatar** em poucas linhas: os arquivos criados, o que o revisor apontou e o que foi
+8. **Fechar na biblioteca** o que as regras dela pedirem (item no roadmap, links, versão).
+
+9. **Relatar** em poucas linhas: os arquivos criados, o que os revisores apontaram e o que foi
    corrigido, o que ficou de fora e por quê, e as fontes.
 
 Com `--html`, fazer os passos 1 a 3 e depois seguir o `HTML.md`.
@@ -86,3 +97,4 @@ Com `--html`, fazer os passos 1 a 3 e depois seguir o `HTML.md`.
 - Encurtar explicação para caber no tamanho. Passou do teto, divide.
 - Entregar a nota sem a revisão de leitor leigo.
 - Alterar um `estudo-id` que já existe, ou qualquer campo de cabeçalho que a biblioteca reserve.
+- Escrever um `^id` de cartão, ou mexer num que já existe: quem grava é o app.

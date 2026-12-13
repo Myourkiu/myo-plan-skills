@@ -7,7 +7,9 @@ conclui a nota: primeiro entende, depois fixa. A fonte é a nota, nada de novo.
 O quiz e os cartões não fazem a mesma coisa. O quiz prova hoje que a pessoa entendeu: ela
 **reconhece** a certa entre opções. O cartão mantém a ideia viva por meses: ela **lembra** sem
 opção nenhuma. Os dois podem cobrir as mesmas ideias, mas nunca cobrar a mesma coisa: cartão com
-a mesma pergunta de uma questão do quiz, ou cuja resposta é o gabarito dela, é repetido.
+a mesma pergunta de uma questão do quiz, ou cuja resposta é a opção certa dela, é repetido. A
+`explicacao` do quiz não conta: o cartão pode pedir de memória o porquê que o quiz cobrou por
+reconhecimento.
 
 Se a biblioteca tem regras próprias de cartões (pasta, nome, campos, agente revisor), elas valem
 no lugar deste arquivo. O que segue é o padrão quando não há regra.
@@ -88,7 +90,10 @@ serve?**
 3. **Exige lembrar.** Nada que se responda no chute entre duas opções (sim ou não, "E ou OU",
    "antes ou depois"). Nada de pista na pergunta que entregue a resposta, como pôr lado a lado as
    duas grafias que a resposta compara. Na omissão, a gramática em volta não pode denunciar o
-   trecho. A sigla do próprio conceito não conta como pista.
+   trecho. A sigla do próprio conceito não conta como pista. Termo cujo nome já diz o que ele é
+   (`max_tokens`, `retry-after`, "sem estado"): o cartão pergunta o porquê ou a consequência dele,
+   nunca o que ele é. A explicação entre parênteses de um termo da pergunta diz o que o termo é,
+   nunca a resposta.
 4. **Se entende sozinha.** A pergunta carrega o contexto em poucas palavras ("Na repetição
    espaçada, …"), porque a revisão mistura assuntos. Pronome sem dono ("ele", "isso") não serve.
 5. **A ideia, não só o fato.** A ideia central da nota ganha de 2 a 4 cartões, cada um por um
@@ -102,11 +107,13 @@ serve?**
    aberta vira perguntas sobre exemplos dela.
 7. **Processo: um cartão por passo-chave** ("depois de X, o que acontece?"), nunca a receita
    inteira numa resposta.
-8. **Ideias irmãs, que se confundem, ganham cartão de contraste**, e a pergunta nomeia a
-   diferença que cobra ("quem é o dono do texto de A, e quem é o de B?"). "O que diferencia A de
-   B?" solto aceita várias respostas certas.
-9. **Código curto**, até 8 linhas, saído dos exemplos da nota. A pergunta é o que o código faz ou
-   por que é assim; nunca "escreva o código".
+8. **Ideias irmãs, que se confundem, ganham cartão de contraste.** A pergunta dá um lado e pede
+   o outro, no mesmo aspecto: "a assinatura de chat cobra um valor fixo por mês; como se cobra a
+   API?". "O que diferencia A de B?" solto aceita várias respostas certas, e pedir os dois lados
+   ("quem é o dono de A, e quem é o de B?") são duas perguntas, quase sempre um chute.
+9. **Código curto**, até 8 linhas, saído dos exemplos da nota. A pergunta é por que o código é
+   assim, ou o que muda se uma linha mudar; nunca "escreva o código". A resposta não pode estar
+   legível no próprio código: aí se lê, não se lembra.
 10. **Omissão esconde o que importa:** o termo central ou o número, nunca uma palavra qualquer.
 
 | Fraco | Por quê | Melhor |
@@ -134,14 +141,17 @@ serve?**
    biblioteca tem um `revisor-cartoes`, usar o dela. Senão, um agente genérico com a tabela "Os
    quatro tipos" (para ele ler a escrita) e esta instrução: para cada cartão, conferir se a
    resposta está na nota e está certa; se pergunta uma coisa só; se outra resposta também
-   serviria; se dá para acertar sem lembrar (chute entre duas opções, pista, gramática); se a
-   pergunta se entende sem a nota aberta; se cobra o mesmo que uma pergunta do quiz (a mesma
-   pergunta, ou a resposta igual ao gabarito dela). Vários cartões sobre a mesma ideia, cada um
-   com uma resposta diferente, não são repetição. No fim, dizer se a ideia central da nota ficou
-   sem cartão. Devolver só as falhas dos cartões; não propor mudança na nota nem no quiz. Erro
-   da nota vai numa linha à parte no fim.
+   serviria; se dá para acertar sem lembrar (chute entre duas opções, pista, nome de termo que já
+   diz a resposta, gramática); se a pergunta se entende sem a nota aberta; se cobra o mesmo que
+   uma pergunta do quiz (a mesma pergunta, ou a resposta igual à opção certa dela; a `explicacao`
+   do quiz não conta). Vários cartões sobre a mesma ideia, cada um com uma resposta diferente,
+   não são repetição. No fim, dizer se a ideia central da nota ficou sem cartão. Devolver só as
+   falhas dos cartões; não propor mudança na nota nem no quiz. Erro da nota vai numa linha à
+   parte no fim.
 2. Conferir a escrita: cada cartão separado por linha em branco, nenhum `::` ou `==` solto em
    código, nenhum `^id` escrito pela skill.
-3. Corrigir e entregar. Segunda rodada só se o revisor achou uma resposta que a nota não
-   sustenta (diz mais ou outra coisa do que a nota); nunca uma terceira. Erro da nota apontado
-   pelo revisor vai para o relato: os cartões não mudam a nota.
+3. Corrigir e entregar. Há segunda rodada em dois casos: o revisor achou uma resposta que a nota
+   não sustenta (diz mais ou outra coisa do que a nota), ou entrou cartão novo no lugar de um
+   apontado. Ela revê só os cartões corrigidos ou novos; reescrita pequena de palavras não volta.
+   Nunca uma terceira. Erro da nota apontado pelo revisor vai para o relato: os cartões não mudam
+   a nota.

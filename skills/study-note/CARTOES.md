@@ -97,7 +97,7 @@ serve?**
    dar para responder só pela pergunta, sem saber o assunto.
 4. **Se entende sozinha.** A pergunta carrega o contexto em poucas palavras ("Na repetição
    espaçada, …"), porque a revisão mistura assuntos. Pronome sem dono ("ele", "isso") não serve.
-5. **A ideia, não só o fato.** A ideia central da nota ganha de 2 a 4 cartões, cada um por um
+5. **A ideia, não só o fato.** A ideia central da nota ganha de 2 a 3 cartões, cada um por um
    ângulo: para que serve, o que causa o quê, o que a diferencia da ideia irmã, de que partes é
    feita, quando usar. Repetir a ideia por ângulos diferentes não é redundância ruim. Ângulo
    diferente é resposta diferente: dois cartões com a mesma resposta são um cartão repetido.
@@ -126,21 +126,28 @@ serve?**
 
 ## Quantidade
 
-- De **8 a 15 cartões** por nota introdutória, contando cada trecho de omissão e cada volta de
-  invertido. Nota pequena pode ter menos; nunca menos de 4.
+- De **4 a 6 cartões** por nota, contando cada trecho de omissão e cada volta de invertido.
+  Nunca menos de 4, nunca mais de 6.
 - O teto vale para qualquer nota, mesmo longa ou fora do formato do `MODELO.md`. Primeiro a
-  ideia central, os limites dela e o erro típico; depois os detalhes de uso (sintaxe, API).
+  ideia central, os limites dela e o erro típico; detalhe de uso (sintaxe, API) só se sobrar vaga.
+- **Uma ideia, um baralho.** Numa sequência de notas (uma trilha), a ideia que outra nota ensina
+  não ganha cartão aqui, mesmo que esta nota a use: o cartão fica na nota que a ensina. Antes de
+  escrever, ler os baralhos das notas da mesma sequência e dos pré-requisitos.
+- **O conceito, não a marca.** Nome que um produto ou provedor dá a um conceito geral ("na Oracle,
+  a rede se chama VCN") não vira cartão: o cartão cobra o conceito ("a rede privada da conta").
+  Só vira cartão quando a nota é sobre aquele produto.
 - Cada cartão custa revisão por meses. Detalhe que a pessoa não precisa lembrar não vira cartão,
   nem número que a nota só cita de uma documentação ("quantas frases a Anthropic pede", "menos de
   20 ferramentas"). Número vira cartão quando a nota ensina por que ele é assim.
 - Passou do teto: o cartão novo entra no lugar do detalhe menos importante, ou fica de fora e
-  vai no relato. Nunca passar de 15 para cobrir tudo.
+  vai no relato. Nunca passar de 6 para cobrir tudo.
 - Maioria de pergunta e resposta, contando os cartões de revisão. Invertido e omissão só onde a
   regra da tabela pede.
 
 ## Validar
 
-1. Lançar um agente passando **só** os caminhos do baralho, da nota e do quiz (se houver). Se a
+1. Lançar um agente passando **só** os caminhos do baralho, da nota, do quiz (se houver) e, numa
+   sequência, dos baralhos das notas vizinhas. Se a
    biblioteca tem um `revisor-cartoes`, usar o dela. Senão, um agente genérico com a tabela "Os
    quatro tipos" (para ele ler a escrita) e esta instrução: para cada cartão, conferir se a
    resposta está na nota e está certa; se pergunta uma coisa só; se outra resposta também
@@ -148,7 +155,9 @@ serve?**
    pista, nome de termo que já diz a resposta, gramática; deduzir da ideia central da nota não é
    falha); se é número citado de documentação sem o porquê; se a pergunta se entende sem a nota
    aberta; se cobra o mesmo que uma pergunta do quiz (a mesma pergunta, ou a resposta igual à
-   opção certa dela; a `explicacao` do quiz não conta). Vários cartões sobre a mesma ideia, cada
+   opção certa dela; a `explicacao` do quiz não conta); se cobra uma ideia que já tem cartão num
+   baralho vizinho; se cobra o nome que um produto dá a um conceito geral. Conferir também se o
+   total fica de 4 a 6. Vários cartões sobre a mesma ideia, cada
    um com uma resposta diferente, não são repetição. No fim, dizer se a ideia central da nota
    ficou sem cartão. Devolver só as falhas reais dos cartões, poucas e certeiras em vez de muitas
    e discutíveis; não propor mudança na nota nem no quiz. Erro da nota vai numa linha à parte no

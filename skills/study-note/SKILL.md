@@ -82,7 +82,10 @@ raiz da biblioteca (a pasta com `.obsidian/`, ou a primeira com um `CLAUDE.md`).
 7. **Cartões** em arquivo de baralho separado (`CARTOES.md`), a menos que venha `--sem-cartoes`.
    Escrever depois do quiz, para não repetir as perguntas dele.
 
-8. **Fechar na biblioteca** o que as regras dela pedirem (item no roadmap, links, versão).
+8. **Fechar na biblioteca** o que as regras dela pedirem (item no roadmap, links, versão). Nota
+   que virou sequência segue a numeração da biblioteca em **todos** os arquivos, inclusive no que
+   já existia: renomear, pôr a introdução no começo e corrigir os links que apontavam para o nome
+   antigo. Antes de escolher um número, conferir no roadmap se ele já está reservado.
 
 9. **Relatar** em poucas linhas: os arquivos criados, o que os revisores apontaram e o que foi
    corrigido, o que ficou de fora e por quê, e as fontes.

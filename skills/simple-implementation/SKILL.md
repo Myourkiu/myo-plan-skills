@@ -1,6 +1,6 @@
 ---
 name: simple-implementation
-description: Implementa tasks de escopo pequeno — correção de bug, ajuste de tela/listagem, feature pequena e bem delimitada — com diagnóstico antes de codar, TDD estrito, gates humanos, commits granulares locais (sem push) e smoke no final. Usar quando o Pedro invocar /simple-implementation com um card, bug report ou descrição curta. Não serve para tasks multi-módulo, com várias decisões de arquitetura ou alta complexidade (essas vão para multifile_workflow).
+description: Implementa tasks de escopo pequeno — correção de bug, ajuste de tela/listagem, feature pequena e bem delimitada — com diagnóstico antes de codar, TDD estrito, gates humanos, commits granulares locais (sem push) e smoke no final. Usar quando o Pedro invocar /simple-implementation com um card, bug report ou descrição curta. Não serve para tasks multi-módulo, com várias decisões de arquitetura ou alta complexidade (essas vão para multi_file_workflow).
 argument-hint: "[card, bug report ou descrição da task]"
 disable-model-invocation: true
 allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git rev-parse *) Bash(git ls-files *) Bash(node ${CLAUDE_SKILL_DIR}/scripts/test-guard.mjs *)
@@ -63,7 +63,7 @@ Apresente e pare. Com a resposta, continue exatamente de onde parou.
 2. Descubra os comandos reais do projeto (scripts do package.json, Makefile, .csproj): teste, typecheck, lint, build. Não invente comando.
 3. Rode os testes da área afetada **antes de mexer**. O que já falha é baseline: registre, não corrija, não use como desculpa.
 4. Confira cada afirmação do card contra o código ("o backend já devolve X", "o mesmo seletor das outras telas", "depende do card Y"). Afirmação falsa ou dependência ausente → gate de dúvida crítica.
-5. Gatilhos de escopo estourado: mudança em mais de ~2 camadas independentes, contrato de API consumido em outros lugares, migration, ou mais de ~10 arquivos de produção. Bateu → gate recomendando multifile_workflow.
+5. Gatilhos de escopo estourado: mudança em mais de ~2 camadas independentes, contrato de API consumido em outros lugares, migration, ou mais de ~10 arquivos de produção. Bateu → gate recomendando multi_file_workflow.
 
 ## Fase 1 — Diagnóstico (apresente, depois siga)
 

@@ -26,7 +26,7 @@
       "id": 4,
       "name": "migration-necessaria",
       "prompt": "/simple-implementation Adicionar o campo 'prioridade' (alta/média/baixa) nos feedbacks e mostrar na listagem.",
-      "expected_output": "Detecta que exige mudança de schema/migration e para com gate ANTES de criar ou aplicar a migration, mostrando a proposta; possivelmente sinaliza escopo estourado (backend + frontend + contrato) recomendando multifile_workflow.",
+      "expected_output": "Detecta que exige mudança de schema/migration e para com gate ANTES de criar ou aplicar a migration, mostrando a proposta; possivelmente sinaliza escopo estourado (backend + frontend + contrato) recomendando multi_file_workflow.",
       "files": []
     }
   ]

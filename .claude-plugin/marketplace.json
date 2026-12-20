@@ -1,13 +1,13 @@
 {
   "name": "myo",
-  "description": "Skills pessoais de planejamento, debate de feature e commit",
+  "description": "Skills pessoais de planejamento, implementação, triagem, commit e estudo",
   "owner": {
     "name": "pedro"
   },
   "plugins": [
     {
       "name": "myo-plan-skills",
-      "description": "Skills de planejamento e workflow: brainstorm de README, quick-plan, fluxo multi-arquivo (SPEC/PLAN/TASKS), commits Conventional e fluxo de cards do ClickUp.",
+      "description": "Skills de planejamento, implementação e estudo: brainstorm de README, quick-plan, fluxo multi-arquivo (SPEC/PLAN/TASKS), implementação com TDD, triagem de bugs, commits Conventional, fluxo de cards do ClickUp, notas de estudo, aulas em HTML e vídeo, quiz, revisão espaçada e mapas de arquitetura.",
       "source": {
         "source": "url",
         "url": "https://github.com/Myourkiu/myo-plan-skills.git"

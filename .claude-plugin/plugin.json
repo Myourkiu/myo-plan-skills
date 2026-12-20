@@ -1,7 +1,7 @@
 {
   "name": "myo-plan-skills",
   "description": "Skills de planejamento, implementação e estudo para Claude Code: brainstorm de README, quick-plan, fluxo multi-arquivo (SPEC/PLAN/TASKS), implementação com TDD, triagem de bugs, commits Conventional, fluxo de cards do ClickUp, notas de estudo, aulas em HTML e vídeo, quiz, revisão espaçada e mapas de arquitetura.",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "author": {
     "name": "pedro"
   }

@@ -68,6 +68,7 @@ A maior parte das skills só precisa do Claude Code. As que rodam scripts pedem:
 
 | Skill | Precisa de |
 |-------|------------|
+| `simple-implementation` | Node, para a guarda que protege os testes existentes (`test-guard.mjs`) |
 | `video-lesson` | Python 3.10–3.12, Node 18+ e ffmpeg (a primeira vez roda `scripts/setup.sh`) |
 | `spaced-repetition` | Python 3.10+ |
 | `arch-maps` | Python 3 e Google Chrome |

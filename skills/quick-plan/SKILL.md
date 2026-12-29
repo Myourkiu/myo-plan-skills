@@ -70,13 +70,16 @@ Formato: **máximo 90 linhas**. Seções obrigatórias:
 - Requisitos implícitos — só os que se aplicam, cada um ligado a um caso de teste: entrada
   inválida e limites, falha parcial ou longa (e quem fica sabendo), repetição, concorrência,
   permissão e isolamento, expiração e dado antigo, log. Não invente para preencher.
+- Comportamento externo — o que se supõe do outro sistema (rota, campo, formato, cabeçalho) e
+  como foi conferido: código, resposta real, documentação ou `suposto` (conferir antes da task).
 - Tasks — lista numerada (T1, T2, ...), máximo 8, **agrupada em fatias** (cada fatia
   entrega um comportamento ponta a ponta). Cada task contém:
     - `risco: baixo | medio | alto` — tag no cabeçalho, com motivo de ≤6 palavras.
     - Arquivos tocados (código e teste, separados), cada um com o que é em poucas palavras.
     - Mudança — o que muda e para quê, em 1-3 frases.
     - Casos de teste (quando tdd: true) — pelo menos caminho feliz + 1 caso de erro,
-      no formato (entrada -> saída esperada). Sem código de teste, só os casos.
+      no formato (entrada -> saída esperada). Sem código de teste, só os casos. Mock (resposta
+      simulada) de outro sistema copia uma resposta real ou o código que a gera.
 - Verificação final — comandos de teste, lint (checagem automática de estilo e erros
   comuns) e build do projeto, mais uma checagem de que nada quebrou.
 

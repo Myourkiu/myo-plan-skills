@@ -106,6 +106,9 @@ Seções obrigatórias:
   endpoints, padronização de erros.
 - **Trade-offs considerados** — a alternativa descartada e por quê.
 - **Riscos técnicos identificados**
+- **Comportamento externo** — tabela do que o plano supõe de cada sistema do outro lado
+  (rota, campo, formato, cabeçalho, limite) e como foi conferido: código, resposta real,
+  documentação ou `suposto`. O que ficar `suposto` é conferido antes da task que depende dele.
 - **Dependências externas** (sinalize licença se o projeto tiver regra sobre lib paga)
 - **Estratégia de teste** — por critério/bloco da SPEC, qual nível (unit / integration /
   e2e) e por quê.
@@ -165,7 +168,8 @@ As tasks são agrupadas em fatias verticais (cada fatia entrega um comportamento
 - **Entrada esperada** — estado prévio + dependência de outras tasks
 - **Saída esperada** — o que existe quando a task termina
 - **Casos de teste** — pelo menos caminho feliz + um caso de erro + um edge case (caso
-  de borda), no formato `(entrada → saída esperada)`. Sem código de teste.
+  de borda), no formato `(entrada → saída esperada)`. Sem código de teste. Mock (resposta
+  simulada) de outro sistema copia uma resposta real ou o código que a gera.
 - **Nível de teste** conforme o PLAN
 - Implementável (teste + código) em <2h e com até ~500 linhas de lógica
 
@@ -229,6 +233,7 @@ usuário aceitar.
 | Fase 3 | >12 tasks | Pare; recomende dividir em duas entregas |
 | Fase 3 | Gap SPEC/PLAN impede caso de teste claro | Pergunte |
 | Execução | Task `alto` sem testes aprovados | Não implemente |
+| Execução | Task depende de comportamento externo ainda `suposto` | Confira antes |
 | Execução | Premissa quebrou ou surgiu algo `alto` não previsto | Pare e sinalize |
 | Execução | Tentação de rebaixar risco ou afrouxar teste | Proibido |
 

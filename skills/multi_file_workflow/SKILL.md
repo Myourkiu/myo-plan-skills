@@ -83,6 +83,13 @@ corte: isso é do PLAN.
 Critérios vagos ("deve ser rápido", "seguro", "escalável") são proibidos: reescreva em
 comportamento testável ou mova para "Restrições não-negociáveis".
 
+**Varredura de requisitos implícitos** — antes de fechar a SPEC, passe por cada item:
+entrada inválida e limites · falha parcial ou longa do que está em volta, e quem fica
+sabendo · repetição da mesma chamada · concorrência e ordem · permissão e isolamento (outro
+usuário, filial, cliente ou aparelho) · expiração, exclusão e dado antigo · registro em log.
+Cada um vira critério de aceite ou entra numa linha única "Não se aplica: item (motivo)".
+Não invente requisito para preencher a lista nem saia do escopo.
+
 **Perguntas em aberto que mudam um critério:** pergunte todas juntas, uma vez, antes de
 seguir para o PLAN. Cada resposta vira critério ou restrição e sai da lista. Perguntas
 que não mudam comportamento ficam na lista com a suposição adotada, para o gate.

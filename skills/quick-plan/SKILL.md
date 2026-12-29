@@ -67,6 +67,9 @@ Formato: **máximo 90 linhas**. Seções obrigatórias:
 - Abordagem — como será feito e **por que assim**; decisões técnicas em 1-2 linhas cada.
 - Em escopo / Fora de escopo — listas curtas.
 - Restrições — nomes literais, compatibilidade, convenções obrigatórias.
+- Requisitos implícitos — só os que se aplicam, cada um ligado a um caso de teste: entrada
+  inválida e limites, falha parcial ou longa (e quem fica sabendo), repetição, concorrência,
+  permissão e isolamento, expiração e dado antigo, log. Não invente para preencher.
 - Tasks — lista numerada (T1, T2, ...), máximo 8, **agrupada em fatias** (cada fatia
   entrega um comportamento ponta a ponta). Cada task contém:
     - `risco: baixo | medio | alto` — tag no cabeçalho, com motivo de ≤6 palavras.

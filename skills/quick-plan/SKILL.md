@@ -137,7 +137,11 @@ Com tdd: false: não há pausa de testes; tasks `alto` pausam para mostrar o dif
 1. Rode testes, lint e build/checagem de tipos — os que o projeto tiver.
 2. Rode `/code-review` no diff e, se houve task `alto`, também `/security-review`. Corrija os
    problemas reais.
-3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
+3. Se houve task `medio` ou `alto`, um **verificador independente** (sub-agente sem o contexto
+   da conversa) recebe o PLAN e o diff. Para cada comportamento pedido, aponta o código e o
+   teste que o provam, ou diz que falta. Em regra com condição ou limite, quebra o código de
+   propósito, confirma que um teste falha e desfaz. Corrija o que faltar.
+4. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
 
 ### Relatório final
 

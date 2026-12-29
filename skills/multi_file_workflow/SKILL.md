@@ -214,7 +214,11 @@ que mudou e por quê, os testes criados, e destaca as tasks `medio`. Não espera
 1. Rode os comandos da seção "Verificação automática" do PLAN.
 2. Rode `/code-review` no diff e, se houve task `alto`, também `/security-review`. Corrija os
    problemas reais.
-3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
+3. **Verificador independente:** um sub-agente sem o contexto da conversa recebe SPEC, PLAN,
+   TASKS e o diff. Para cada critério e cada comportamento pedido no PLAN e nas TASKS, ele
+   aponta o código e o teste que o provam, ou diz que falta. Em regra com condição ou limite,
+   quebra o código de propósito, confirma que um teste falha e desfaz. Corrija o que faltar.
+4. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
 
 ### Relatório final
 

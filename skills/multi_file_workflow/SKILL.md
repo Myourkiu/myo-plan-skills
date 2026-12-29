@@ -248,13 +248,7 @@ usuário aceitar.
 
 - **Uma aprovação, depois execução.** O usuário decide o conjunto SPEC+PLAN+TASKS; a
   execução só o interrompe onde o estrago possível é grande.
-- **Verificação automática no lugar de pausa.** Testes, lint, build e revisão por agente
-  seguram a qualidade de `baixo` e `medio`.
-- **Texto que se explica sozinho.** Termo técnico com explicação, nome de código com
-  contexto, problema-solução-porquê juntos.
-- **Formato vence prolixidade.** Os limites (130 / 190 / 260) forçam a escolher o essencial.
 - **Respostas viram conteúdo.** Cada resposta do usuário vira critério, restrição ou decisão.
-- **Risco travado no gate.** O agente segue a classificação aprovada; não a reabre.
 
 ## Racionalizações proibidas
 

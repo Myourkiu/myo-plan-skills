@@ -162,9 +162,4 @@ alternativa, custo). Só rode se o usuário aceitar.
 
 - **Uma aprovação, depois execução.** O usuário decide o plano; a execução só o
   interrompe onde o estrago possível é grande.
-- **Verificação automática no lugar de pausa.** Testes, lint, build e revisão por agente
-  seguram a qualidade de `baixo` e `medio`.
-- **Texto que se explica sozinho.** Termo técnico com explicação, nome de código com
-  contexto, problema-solução-porquê juntos.
-- **Concretude dentro do limite.** 90 linhas forçam a escolher o essencial.
 - **Se cresceu, troque de skill.**

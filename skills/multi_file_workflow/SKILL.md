@@ -170,6 +170,8 @@ As tasks são agrupadas em fatias verticais (cada fatia entrega um comportamento
 - **Casos de teste** — pelo menos caminho feliz + um caso de erro + um edge case (caso
   de borda), no formato `(entrada → saída esperada)`. Sem código de teste. Mock (resposta
   simulada) de outro sistema copia uma resposta real ou o código que a gera.
+- **Abuso** (só em `alto`) — até 3 linhas: quem abusaria disto, como, e o que impede. Vira
+  pelo menos um caso de teste.
 - **Nível de teste** conforme o PLAN
 - Implementável (teste + código) em <2h e com até ~500 linhas de lógica
 
@@ -210,7 +212,8 @@ que mudou e por quê, os testes criados, e destaca as tasks `medio`. Não espera
 ### Verificação (obrigatória antes de entregar)
 
 1. Rode os comandos da seção "Verificação automática" do PLAN.
-2. Rode `/code-review` no diff e corrija os problemas reais que ele apontar.
+2. Rode `/code-review` no diff e, se houve task `alto`, também `/security-review`. Corrija os
+   problemas reais.
 3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
 
 ### Relatório final

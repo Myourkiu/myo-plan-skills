@@ -80,6 +80,8 @@ Formato: **máximo 90 linhas**. Seções obrigatórias:
     - Casos de teste (quando tdd: true) — pelo menos caminho feliz + 1 caso de erro,
       no formato (entrada -> saída esperada). Sem código de teste, só os casos. Mock (resposta
       simulada) de outro sistema copia uma resposta real ou o código que a gera.
+    - Abuso (só em `alto`) — até 3 linhas: quem abusaria disto, como, e o que impede. Vira
+      pelo menos um caso de teste.
 - Verificação final — comandos de teste, lint (checagem automática de estilo e erros
   comuns) e build do projeto, mais uma checagem de que nada quebrou.
 
@@ -133,7 +135,8 @@ Com tdd: false: não há pausa de testes; tasks `alto` pausam para mostrar o dif
 ### Verificação (obrigatória antes de entregar)
 
 1. Rode testes, lint e build/checagem de tipos — os que o projeto tiver.
-2. Rode `/code-review` no diff e corrija os problemas reais que ele apontar.
+2. Rode `/code-review` no diff e, se houve task `alto`, também `/security-review`. Corrija os
+   problemas reais.
 3. Só declare pronto com tudo verde. O que não pôde ser verificado é dito claramente.
 
 ### Relatório final

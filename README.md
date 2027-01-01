@@ -1,4 +1,4 @@
-# myo-plan-skills
+# skills
 
 Skills pessoais para o [Claude Code](https://code.claude.com/docs/en/plugins): planejar uma feature, implementar com TDD, triar bugs, commitar no padrão e estudar conceitos.
 
@@ -9,7 +9,7 @@ O repositório é um marketplace (**`myo`**) com um único plugin (**`myo-plan-s
 Funciona no **Claude Code** e no **Claude Desktop**:
 
 ```
-/plugin marketplace add Myourkiu/myo-plan-skills
+/plugin marketplace add Myourkiu/skills
 /plugin install myo-plan-skills@myo
 ```
 
@@ -84,7 +84,7 @@ A `study-note` é própria deste repositório. Ela toma da `lesson` a ideia da e
 O repositório é ao mesmo tempo o marketplace e o plugin (na raiz):
 
 ```
-myo-plan-skills/
+skills/
 ├── .claude-plugin/
 │   ├── marketplace.json          # catálogo do marketplace "myo"
 │   └── plugin.json               # manifesto do plugin

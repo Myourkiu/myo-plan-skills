@@ -1,6 +1,6 @@
 # myo-plan-skills
 
-Skills pessoais para o [Claude Code](https://code.claude.com/docs/en/plugins): planejar uma feature, implementar com TDD, triar bugs, tocar cards do ClickUp, commitar no padrão e estudar conceitos.
+Skills pessoais para o [Claude Code](https://code.claude.com/docs/en/plugins): planejar uma feature, implementar com TDD, triar bugs, commitar no padrão e estudar conceitos.
 
 O repositório é um marketplace (**`myo`**) com um único plugin (**`myo-plan-skills`**).
 
@@ -45,12 +45,6 @@ triage (se for um problema)  →  brainstorm-readme  →  quick-plan        → 
                                                    └→ multi_file_workflow
 ```
 
-### Cards do ClickUp
-
-| Skill | Para quê |
-|-------|----------|
-| `clickup-card` | Leva o card de stack do link até os PRs: lê o BLOCO do autor, cria as fases no card (pré-requisito vira fase, fase longa se subdivide), branch base opcional, contrato e handoff do front por comentário, status e comentários nas convenções do board. Precisa do conector do ClickUp. |
-
 ### Estudar
 
 | Skill | Para quê |
@@ -73,7 +67,6 @@ A maior parte das skills só precisa do Claude Code. As que rodam scripts pedem:
 | `spaced-repetition` | Python 3.10+ |
 | `arch-maps` | Python 3 e Google Chrome |
 | `study-note` | Python 3, para contar as palavras da nota (`contar.py`) |
-| `clickup-card` | Conector do ClickUp ligado na sessão; Python 3 para anexar arquivos locais ao card |
 
 ## Skills de terceiros
 
@@ -102,7 +95,6 @@ myo-plan-skills/
     ├── simple-implementation/    # SKILL.md + references/test-quality.md, scripts/test-guard.mjs, evals/
     ├── triage/SKILL.md
     ├── commit-conversional-skill/SKILL.md
-    ├── clickup-card/             # SKILL.md + references/convencoes.md, scripts/upload_attachments.py
     ├── study-note/               # SKILL.md + MODELO, DIAGRAMAS, QUIZ, CARTOES, REVISOR, HTML, contar.py
     └── lesson/ · video-lesson/ · quiz/ · spaced-repetition/ · arch-maps/   # de ganeko-skills (MIT)
 ```
